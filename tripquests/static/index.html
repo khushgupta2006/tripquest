@@ -1,0 +1,3195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>CultureQuest</title>
+<script src="/static/app.config.js?v=2"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<!-- MapLibre GL JS (used with AWS Location Service) -->
+<style>
+:root{--forest:#1a2e1a;--moss:#3d5c2e;--sage:#7a9e68;--sand:#e8dcc8;--cream:#f5f0e8;--terra:#c4622d;--gold:#d4a847;--ink:#1c1c1c;--mist:#f0ece4;--white:#fff}
+body.dark{--cream:#0c120c;--mist:#141c14;--white:#1a251a;--ink:#f0ece4;--sand:#2a3c22;--forest:#070d07}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh;overflow-x:hidden;transition:background 0.3s,color 0.3s}
+.app{display:flex;flex-direction:column;height:100vh}
+.theme-btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:50%;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;color:var(--gold);cursor:pointer;transition:all .2s ease;font-size:0.95rem;padding:0;outline:none;border-color:rgba(255,255,255,.15)}
+.theme-btn:hover{background:var(--gold);color:var(--forest);border-color:var(--gold);transform:scale(1.05)}
+.c-title-row{display:flex;align-items:center;gap:8px}
+.status-indicator{display:flex;align-items:center;gap:4px;background:rgba(76,175,80,0.12);padding:2px 7px;border-radius:12px;border:1px solid rgba(76,175,80,0.22)}
+.status-dot{width:6px;height:6px;background:#4caf50;border-radius:50%;box-shadow:0 0 4px rgba(76,175,80,0.4);animation:pulse 2s infinite}
+.status-text{font-size:0.58rem;font-weight:600;color:#4caf50;text-transform:uppercase;letter-spacing:0.05em}
+/* NAV */
+nav{background:var(--forest);padding:0 18px;display:flex;align-items:center;border-bottom:2px solid var(--moss);flex-shrink:0;gap:3px;position:relative;z-index:1000}
+.brand{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--gold);margin-right:auto;padding:14px 0}
+.brand span{color:var(--sage);font-style:italic}
+.tab{background:none;border:none;color:rgba(255,255,255,.5);font-family:'DM Sans',sans-serif;font-size:.72rem;font-weight:500;letter-spacing:.07em;text-transform:uppercase;padding:15px 12px;cursor:pointer;border-bottom:3px solid transparent;transition:all .2s;white-space:nowrap}
+.tab:hover{color:var(--sand)}.tab.on{color:var(--gold);border-bottom-color:var(--gold)}
+.nav-a{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.75);font-family:'DM Sans',sans-serif;font-size:.68rem;padding:5px 11px;border-radius:20px;text-decoration:none;transition:all .2s;white-space:nowrap}
+.nav-a:hover{background:var(--gold);color:var(--forest);border-color:var(--gold)}
+/* PANELS */
+.panel{display:none;flex:1;overflow:hidden}.panel.on{display:flex}
+#chat-panel{flex-direction:row}
+/* HISTORY SIDEBAR */
+.hist-sb{width:220px;background:#111c11;display:flex;flex-direction:column;overflow:hidden;flex-shrink:0;border-right:1px solid rgba(255,255,255,.06);transition:width .25s ease}
+.hist-sb.collapsed{width:36px}
+.hist-sb.collapsed .hist-list,.hist-sb.collapsed .hist-new-btn{display:none}
+.hist-toggle{position:absolute;top:50%;transform:translateY(-50%);right:6px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:6px;color:rgba(255,255,255,.6);width:22px;height:22px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.7rem;flex-shrink:0;transition:all .2s}
+.hist-toggle:hover{background:rgba(212,168,71,.2);color:var(--gold)}
+.hist-top{padding:10px 10px 6px;flex-shrink:0;position:relative;display:flex;align-items:center;gap:6px}
+.hist-new-btn{flex:1;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:8px;color:rgba(255,255,255,.7);font-family:'DM Sans',sans-serif;font-size:.72rem;padding:7px 10px;cursor:pointer;text-align:left;transition:all .2s}
+.hist-new-btn:hover{background:rgba(212,168,71,.15);color:var(--gold)}
+.hist-sb.collapsed .hist-top{justify-content:center;padding:10px 6px}
+.hist-sb.collapsed .hist-toggle{position:static;transform:none}
+.hist-list{flex:1;overflow-y:auto;padding:4px 6px}
+.hist-item{padding:7px 8px;border-radius:7px;cursor:pointer;transition:all .2s;margin-bottom:2px}
+.hist-item:hover{background:rgba(255,255,255,.07)}
+.hist-item.active{background:rgba(212,168,71,.12);border:1px solid rgba(212,168,71,.2)}
+.hi-title{color:rgba(255,255,255,.75);font-size:.72rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hi-date{color:rgba(255,255,255,.28);font-size:.6rem;margin-top:1px}
+.hist-empty{color:rgba(255,255,255,.2);font-size:.68rem;text-align:center;padding:20px 10px;line-height:1.6}
+/* MAIN SIDEBAR */
+.sb{width:260px;background:var(--forest);display:flex;flex-direction:column;overflow:hidden;flex-shrink:0}
+.sb-in{display:flex;flex-direction:column;height:100%;overflow-y:auto;padding:11px 10px;gap:8px}
+.lbl{color:var(--gold);font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.09em;margin-bottom:4px}
+.lang-w,.ww,.dw,.rw{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:9px;padding:8px 10px;flex-shrink:0}
+.lang-sel{width:100%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:7px;padding:5px 8px;color:white;font-family:'DM Sans',sans-serif;font-size:.72rem;outline:none;cursor:pointer}
+.lang-sel option{background:#1a2e1a;color:white}
+/* action buttons row */
+.action-row{display:flex;gap:5px;flex-shrink:0}
+.act-btn{flex:1;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:8px;color:rgba(255,255,255,.8);font-family:'DM Sans',sans-serif;font-size:.65rem;padding:7px 4px;cursor:pointer;transition:all .2s;text-align:center;line-height:1.3}
+.act-btn:hover{background:var(--gold);color:var(--forest);border-color:var(--gold)}
+/* weather / distance */
+.ws{display:flex;gap:4px;margin-bottom:5px}
+.ws input,.di input{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:6px;padding:5px 7px;color:white;font-family:'DM Sans',sans-serif;font-size:.7rem;outline:none}
+.ws input{flex:1}.di input{width:100%}
+.ws input::placeholder,.di input::placeholder{color:rgba(255,255,255,.3)}
+.ws button,.db{background:var(--gold);border:none;border-radius:6px;padding:5px 8px;cursor:pointer;font-size:.68rem;color:var(--forest);font-weight:700}
+.di{display:flex;flex-direction:column;gap:4px;margin-bottom:5px}
+.db{width:100%;padding:5px;font-family:'DM Sans',sans-serif;font-size:.7rem}
+.db:hover{background:#b8922e}
+.w-res{display:none}.w-main{display:flex;align-items:center;gap:6px}
+.w-icon{width:32px;height:32px}.w-temp{font-family:'Playfair Display',serif;font-size:1.25rem;color:white}
+.w-city{color:var(--gold);font-size:.7rem;font-weight:500}.w-cond{color:rgba(255,255,255,.5);font-size:.63rem}
+.w-dets{display:flex;gap:5px;margin-top:5px;padding-top:5px;border-top:1px solid rgba(255,255,255,.08)}
+.w-det{color:rgba(255,255,255,.38);font-size:.58rem;text-align:center;flex:1}
+.w-det strong{display:block;color:rgba(255,255,255,.7);font-size:.64rem}
+.w-err,.d-err{color:rgba(255,255,255,.38);font-size:.66rem;text-align:center;padding:2px;display:none}
+.d-res{display:none;margin-top:5px;padding-top:5px;border-top:1px solid rgba(255,255,255,.08)}
+.d-row{display:flex;justify-content:space-between;align-items:center}
+.d-km{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--gold)}
+.d-time{color:rgba(255,255,255,.55);font-size:.68rem}
+.d-route{color:rgba(255,255,255,.28);font-size:.6rem;margin-top:1px}
+/* recs */
+.r-list{display:flex;flex-direction:column;gap:4px;margin-top:3px}
+.rc{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:7px;padding:6px 8px;cursor:pointer;transition:all .2s}
+.rc:hover{background:rgba(212,168,71,.12);border-color:rgba(212,168,71,.4)}.rc.gc{border-left:2px solid var(--terra)}
+.r-nm{color:var(--sand);font-size:.76rem;font-weight:500}
+.r-cy{color:rgba(255,255,255,.32);font-size:.62rem}
+.r-rs{color:rgba(255,255,255,.22);font-size:.58rem;margin-top:1px;font-style:italic}
+.r-bd{display:inline-block;font-size:.54rem;padding:1px 4px;border-radius:9px;margin-top:1px;text-transform:uppercase;color:#fff}
+.r-bd.gem{background:var(--terra)}.r-bd.off{background:var(--moss)}
+.r-em{color:rgba(255,255,255,.2);font-size:.68rem;text-align:center;padding:7px 0;line-height:1.5}
+.r-ht{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
+.rht{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:1px 6px;font-size:.58rem;color:rgba(255,255,255,.35)}
+.rc-btn{background:none;border:none;color:rgba(255,255,255,.2);font-size:.58rem;cursor:pointer;margin-top:3px;padding:0;font-family:'DM Sans',sans-serif;text-decoration:underline;display:none;width:100%;text-align:right}
+.s-ttl{font-family:'Playfair Display',serif;color:var(--gold);font-size:.84rem;margin-top:1px}
+.s-sub{color:rgba(255,255,255,.34);font-size:.63rem;line-height:1.5}
+.gl{display:flex;flex-direction:column;gap:5px}
+.chip{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:7px;padding:6px 8px;cursor:pointer;transition:all .2s}
+.chip:hover{background:rgba(212,168,71,.15);border-color:var(--gold)}
+.cn{color:var(--sand);font-size:.76rem;font-weight:500}
+.cc{color:rgba(255,255,255,.3);font-size:.64rem;margin-top:1px}
+.cv{color:rgba(255,255,255,.17);font-size:.62rem;margin-top:1px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cb{color:var(--gold);font-size:.62rem;margin-top:1px}
+.cbadge{display:inline-block;padding:1px 4px;border-radius:9px;margin-top:2px;text-transform:uppercase;color:#fff;font-size:.54rem}
+.cbadge.gem{background:var(--terra)}.cbadge.off{background:var(--moss)}
+.ss{padding-top:8px;border-top:1px solid rgba(255,255,255,.08);flex-shrink:0}
+.st{display:flex;justify-content:space-between;color:rgba(255,255,255,.33);font-size:.64rem;padding:1px 0}
+.st span:last-child{color:var(--sage);font-weight:500}
+/* CHAT MAIN */
+.chat-main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.c-head{background:var(--white);padding:11px 18px;border-bottom:1px solid rgba(0,0,0,.08);display:flex;align-items:center;gap:10px;flex-shrink:0}
+.c-av{width:34px;height:34px;background:var(--forest);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.9rem}
+.c-meta h3{font-family:'Playfair Display',serif;font-size:.9rem;color:var(--forest)}
+.c-meta p{font-size:.66rem;color:var(--sage)}
+.c-actions{margin-left:auto;display:flex;gap:6px}
+.c-act{background:var(--mist);border:1px solid var(--sand);border-radius:8px;padding:4px 10px;font-size:.68rem;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--moss);transition:all .2s}
+.c-act:hover{background:var(--forest);color:var(--gold);border-color:var(--forest)}
+.dot{width:7px;height:7px;background:#4caf50;border-radius:50%;box-shadow:0 0 5px rgba(76,175,80,.5);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:11px;background:var(--mist)}
+.msg{display:flex;gap:8px;max-width:85%;animation:up .3s ease}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.msg.u{margin-left:auto;flex-direction:row-reverse}
+.m-av{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.75rem;flex-shrink:0}
+.msg.b .m-av{background:var(--forest);color:var(--gold)}.msg.u .m-av{background:var(--terra);color:#fff}
+.bub{background:var(--white);padding:10px 14px;border-radius:12px;border-top-left-radius:2px;font-size:.84rem;line-height:1.65;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.05);border:1px solid var(--sand)}
+.msg.u .bub{background:var(--forest);color:#fff;border-top-left-radius:12px;border-top-right-radius:2px;border-color:transparent}
+/* msg action buttons */
+.msg-actions{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}
+.ma{background:var(--mist);border:1px solid var(--sand);border-radius:20px;padding:3px 9px;font-size:.63rem;cursor:pointer;color:var(--moss);font-family:'DM Sans',sans-serif;transition:all .2s}
+.ma:hover{background:var(--forest);color:var(--gold);border-color:var(--forest)}
+.ma.saved{background:var(--moss);color:#fff;border-color:var(--moss)}
+/* review stars */
+.stars{display:flex;gap:3px;margin:4px 0}
+.star{font-size:1rem;cursor:pointer;color:#ddd;transition:color .15s}
+.star.on{color:var(--gold)}
+.verify-badge{display:inline-flex;align-items:center;gap:4px;background:rgba(61,92,46,.1);border:1px solid var(--moss);border-radius:20px;padding:2px 8px;font-size:.62rem;color:var(--moss);font-weight:600}
+/* typing */
+.typing{display:flex;gap:3px;align-items:center;padding:3px 0}
+.td{width:5px;height:5px;background:var(--sage);border-radius:50%;animation:tb 1.2s infinite}
+.td:nth-child(2){animation-delay:.2s}.td:nth-child(3){animation-delay:.4s}
+@keyframes tb{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+.chips-row{display:flex;flex-wrap:wrap;gap:5px;padding:6px 16px;background:var(--white);border-top:1px solid var(--sand)}
+.sc{background:var(--mist);border:1px solid var(--sand);border-radius:20px;padding:4px 10px;font-size:.7rem;cursor:pointer;transition:all .2s;color:var(--moss);font-family:'DM Sans',sans-serif}
+.sc:hover{background:var(--forest);color:var(--gold);border-color:var(--forest)}
+.inp-row{background:var(--white);padding:11px 16px;border-top:1px solid rgba(0,0,0,.08);display:flex;gap:8px;align-items:flex-end;flex-shrink:0}
+#ci{flex:1;border:1.5px solid var(--sand);border-radius:11px;padding:9px 12px;font-family:'DM Sans',sans-serif;font-size:.84rem;background:var(--mist);color:var(--ink);resize:none;outline:none;max-height:100px;transition:border-color .2s}
+#ci:focus{border-color:var(--moss);background:var(--white)}
+#sb{background:var(--forest);border:none;color:var(--gold);width:38px;height:38px;border-radius:10px;cursor:pointer;font-size:1rem;transition:all .2s;flex-shrink:0}
+#sb:hover{background:var(--moss)}#sb:disabled{opacity:.5;cursor:not-allowed}
+/* COMPARE PANEL */
+#compare-panel{flex-direction:column;overflow-y:auto;background:var(--cream)}
+.cmp-wrap{max-width:700px;margin:0 auto;padding:28px 20px;width:100%}
+.cmp-card{background:var(--white);border-radius:14px;padding:24px;box-shadow:0 2px 10px rgba(0,0,0,.06);margin-bottom:16px;border:1px solid var(--sand)}
+.cmp-card h3{font-family:'Playfair Display',serif;font-size:1rem;color:var(--forest);margin-bottom:14px}
+.cmp-row{display:flex;gap:10px;margin-bottom:10px}
+.cmp-row input{flex:1;border:1.5px solid var(--sand);border-radius:8px;padding:8px 11px;font-family:'DM Sans',sans-serif;font-size:.84rem;background:var(--mist);outline:none;transition:border-color .2s;color:var(--ink)}
+.cmp-row input:focus{border-color:var(--moss);background:var(--white)}
+.cmp-row select{border:1.5px solid var(--sand);border-radius:8px;padding:8px 11px;font-family:'DM Sans',sans-serif;font-size:.84rem;background:var(--mist);outline:none;color:var(--ink)}
+.cmp-btn{background:var(--forest);color:var(--gold);border:none;border-radius:9px;padding:11px 22px;font-family:'DM Sans',sans-serif;font-size:.82rem;cursor:pointer;transition:all .2s}
+.cmp-btn:hover{background:var(--moss)}
+#cmp-result{background:var(--mist);border-radius:10px;padding:16px;font-size:.84rem;line-height:1.7;display:none;margin-top:14px;white-space:pre-wrap;color:var(--ink)}
+/* TRIPS PANEL */
+#trips-panel{flex-direction:column;overflow-y:auto;background:var(--cream)}
+.trips-wrap{max-width:700px;margin:0 auto;padding:28px 20px;width:100%}
+.trip-card{background:var(--white);border-radius:12px;padding:18px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.05);display:flex;align-items:flex-start;gap:12px;border:1px solid var(--sand)}
+.trip-body{flex:1;min-width:0}
+.trip-title{font-family:'Playfair Display',serif;font-size:.95rem;color:var(--forest);margin-bottom:4px}
+.trip-preview{color:#888;font-size:.76rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trip-date{color:#bbb;font-size:.68rem;margin-top:4px}
+.trip-actions{display:flex;flex-direction:column;gap:5px;flex-shrink:0}
+.trip-btn{border:none;border-radius:7px;padding:5px 12px;font-size:.7rem;cursor:pointer;font-family:'DM Sans',sans-serif}
+.trip-btn.share{background:var(--moss);color:#fff}
+.trip-btn.del{background:#f0e8e8;color:var(--terra)}
+.share-link{background:var(--mist);border:1px solid var(--sand);border-radius:8px;padding:8px 12px;font-size:.72rem;color:var(--moss);margin-top:6px;word-break:break-all;display:none}
+/* SUB PANEL */
+#sub-panel{flex-direction:column;overflow-y:auto;background:var(--cream)}
+.hero{background:var(--forest);padding:38px 38px 30px;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 60% 40%,rgba(122,158,104,.2) 0%,transparent 60%)}
+.hero h1{font-family:'Playfair Display',serif;font-size:1.85rem;color:var(--gold);position:relative}
+.hero h1 em{color:var(--sage);font-style:italic}
+.hero p{color:rgba(255,255,255,.46);font-size:.84rem;margin-top:8px;position:relative;max-width:440px;margin-left:auto;margin-right:auto;line-height:1.6}
+.fwrap{max-width:620px;margin:0 auto;padding:28px 20px;width:100%}
+.fsec{background:var(--white);border-radius:12px;padding:20px;margin-bottom:14px;box-shadow:0 2px 10px rgba(0,0,0,.05);border:1px solid var(--sand)}
+.fsec h3{font-family:'Playfair Display',serif;font-size:.9rem;color:var(--forest);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--sand)}
+.frow{display:flex;gap:12px}
+.fg{display:flex;flex-direction:column;gap:4px;flex:1;margin-bottom:12px}
+label{font-size:.7rem;font-weight:500;color:var(--moss);text-transform:uppercase;letter-spacing:.06em}
+input.fi,select.fi,textarea.fi{border:1.5px solid var(--sand);border-radius:8px;padding:8px 11px;font-family:'DM Sans',sans-serif;font-size:.84rem;color:var(--ink);background:var(--mist);outline:none;transition:border-color .2s;width:100%}
+input.fi:focus,select.fi:focus,textarea.fi:focus{border-color:var(--moss);background:var(--white)}
+textarea.fi{resize:vertical;min-height:78px}
+.sbtn{width:100%;background:var(--terra);color:#fff;border:none;border-radius:10px;padding:13px;font-family:'DM Sans',sans-serif;font-size:.86rem;font-weight:500;cursor:pointer;transition:all .2s}
+.sbtn:hover{background:var(--forest)}.sbtn:disabled{opacity:.6;cursor:not-allowed}
+.toast{display:none;padding:11px 15px;border-radius:9px;font-size:.8rem;margin-top:12px;text-align:center}
+.toast.ok{background:var(--moss);color:#fff}.toast.err{background:var(--terra);color:#fff}
+/* modal */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center}
+.modal-bg.on{display:flex}
+.modal{background:var(--white);border-radius:16px;padding:24px;max-width:480px;width:90%;max-height:80vh;overflow-y:auto;border:1px solid var(--sand)}
+.modal h3{font-family:'Playfair Display',serif;color:var(--forest);margin-bottom:12px}
+.modal-close{float:right;background:none;border:none;font-size:1.2rem;cursor:pointer;color:#aaa}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:rgba(0,0,0,.12);border-radius:4px}
+/* Google login */
+.g-login{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:5px 11px;color:rgba(255,255,255,.85);font-family:'DM Sans',sans-serif;font-size:.68rem;cursor:pointer;display:flex;align-items:center;gap:6px;text-decoration:none;transition:all .2s;white-space:nowrap}
+.g-login:hover{background:rgba(255,255,255,.2);color:#fff}
+.g-avatar{width:22px;height:22px;border-radius:50%;object-fit:cover;border:1px solid rgba(255,255,255,.3)}
+.g-menu{position:relative;margin-left:4px}
+.g-dropdown{display:none;position:absolute;right:0;top:calc(100% + 6px);background:#fff;border-radius:10px;box-shadow:0 4px 24px rgba(0,0,0,.18);min-width:170px;padding:6px;z-index:200}
+.g-menu.open .g-dropdown{display:block}
+.g-dd-name{display:block;font-weight:600;color:var(--forest);font-size:.78rem;padding:8px 12px 2px}
+.g-dd-email{display:block;color:#999;font-size:.66rem;padding:0 12px 8px;border-bottom:1px solid var(--sand);margin-bottom:4px}
+.g-dd-item{display:block;width:100%;padding:7px 12px;font-family:'DM Sans',sans-serif;font-size:.76rem;color:#444;border:none;background:none;text-align:left;cursor:pointer;border-radius:7px;text-decoration:none}
+.g-dd-item:hover{background:var(--mist);color:var(--forest)}
+@media(max-width:768px){
+  /* Nav */
+  nav{padding:0 12px;gap:8px;overflow:hidden !important;justify-content:space-between}
+  nav .tab, nav .nav-a:not(#nav-home) { display:none !important }
+  #hb-btn { order: 4; margin-right: 0; margin-left: 8px }
+  .brand { order: 1; margin-right: 8px }
+  #nav-home { order: 2; margin-right: auto; display: inline-flex !important }
+  #theme-toggle-btn { order: 3; margin-left: auto; display: inline-flex !important }
+
+  /* Hide sidebars on mobile */
+  .sb{display:none}
+  .hist-sb{display:none}
+
+  /* App container adjustments for full page layout */
+  .app{padding-bottom:0 !important; height:100dvh; display:flex; flex-direction:column; overflow:hidden}
+  #chat-panel{flex:1; height:100%; overflow:hidden}
+
+  /* Chat panel full width */
+  .chat-main{width:100%; flex:1; height:100%; display:flex; flex-direction:column; overflow:hidden}
+  .msgs{padding:12px; flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch}
+  .msg{max-width:90%}
+  .bub{font-size:.82rem;padding:10px 12px}
+  .inp-row{padding:8px 10px}
+  #ci{font-size:.84rem;padding:8px 10px}
+
+  /* Bottom mobile toolbar replacing sidebar */
+  .mob-bar{display:flex !important}
+
+  /* Compare */
+  .frow{flex-direction:column}
+  .cmp-wrap{padding:16px 12px}
+
+  /* Trips */
+  .trips-wrap{padding:16px 12px}
+
+  /* Suggestion chips smaller */
+  .sc{font-size:.65rem;padding:3px 8px}
+  .chips-row{padding:5px 10px}
+
+  /* Header */
+  .c-head{padding:10px 14px}
+  .c-meta h3{font-size:.82rem}
+  .c-actions{gap:4px}
+  .c-act{font-size:.6rem;padding:3px 7px}
+  .modal{max-height:70vh}
+}
+
+/* Mobile settings drawer */
+.mob-drawer{
+  display:none;position:fixed;bottom:62px;left:0;right:0;
+  background:var(--forest);border-top:1px solid rgba(255,255,255,.15);
+  padding:16px;z-index:99;max-height:60vh;overflow-y:auto;
+  transform:translateY(100%);transition:transform .3s ease;
+}
+.mob-drawer.open{transform:translateY(0)}
+@media(max-width:768px){
+  .mob-drawer{display:block}
+  .mob-only{display:flex !important}
+}
+.mob-drawer .lang-w,.mob-drawer .ww,.mob-drawer .dw,.mob-drawer .action-row{
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+  border-radius:9px;padding:10px;margin-bottom:8px;
+}
+.mob-drawer .lbl{color:rgba(255,255,255,.5);font-size:.65rem;text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px}
+.mob-drawer .lang-sel{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#fff;border-radius:7px;padding:6px 8px;font-size:.78rem;width:100%}
+.mob-drawer .ws{display:flex;gap:6px}
+.mob-drawer .ws input{flex:1;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:7px;padding:6px 8px;color:#fff;font-size:.78rem}
+.mob-drawer .ws button,.mob-drawer .act-btn{background:var(--gold);border:none;border-radius:7px;padding:6px 12px;color:var(--forest);font-weight:600;font-size:.75rem;cursor:pointer}
+.mob-drawer .action-row{display:flex;gap:8px}
+.mob-drawer .act-btn{flex:1;padding:10px 6px;text-align:center;font-size:.72rem}
+
+/* Mobile bottom toolbar - hidden on desktop */
+.mob-bar{
+  display:none;
+  position:relative;
+  background:var(--forest);
+  border-top:1px solid rgba(255,255,255,.1);
+  padding:6px 0 calc(6px + env(safe-area-inset-bottom));
+  z-index:100;
+  justify-content:space-around;
+  align-items:center;
+  height:62px;
+  flex-shrink:0;
+}
+.mob-bar-btn{
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  background:none;border:none;color:rgba(255,255,255,.55);
+  font-family:'DM Sans',sans-serif;font-size:.65rem;cursor:pointer;
+  padding:6px 10px;border-radius:10px;transition:all .2s ease;min-width:54px;
+  text-decoration:none;
+}
+.mob-bar-btn .mbi{
+  font-size:1.2rem;
+  transition:transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.mob-bar-btn:active .mbi, .mob-bar-btn.on .mbi {
+  transform:scale(1.15) translateY(-2px);
+}
+.mob-bar-btn.on{
+  color:var(--gold);
+  background:rgba(255,255,255,0.06);
+}
+.mob-bar-btn:hover{color:var(--gold)}
+
+/* ============================================================
+   ENHANCED RESPONSIVE LAYER + DRAWER BACKDROP
+   ============================================================ */
+
+/* Mobile-only elements are hidden by default; media query reveals them */
+.mob-only{display:none}
+
+/* ============================================================
+   UNIFIED HAMBURGER MENU (desktop + mobile)
+   ============================================================ */
+.hb-btn{
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);
+  border-radius:9px;width:38px;height:34px;cursor:pointer;flex-shrink:0;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;
+  padding:0;margin-right:8px;transition:all .2s;
+}
+.hb-btn span{display:block;width:18px;height:2px;background:var(--gold);border-radius:2px;transition:all .25s ease}
+.hb-btn:hover{background:rgba(212,168,71,.15);border-color:var(--gold)}
+.hb-btn.on span:nth-child(1){transform:translateY(6px) rotate(45deg)}
+.hb-btn.on span:nth-child(2){opacity:0}
+.hb-btn.on span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+
+.hb-drawer{
+  position:fixed;top:0;left:0;bottom:0;width:320px;max-width:88vw;
+  background:var(--forest);color:#fff;
+  border-right:1px solid rgba(255,255,255,.08);
+  box-shadow:6px 0 30px rgba(0,0,0,.35);
+  transform:translateX(-105%);transition:transform .3s cubic-bezier(0.4,0,0.2,1);
+  z-index:1001;display:flex;flex-direction:column;overflow:hidden;
+}
+.hb-drawer.on{transform:translateX(0)}
+.hb-backdrop{
+  position:fixed;inset:0;background:rgba(0,0,0,.55);
+  opacity:0;pointer-events:none;transition:opacity .25s ease;z-index:998;
+  backdrop-filter:blur(2px);
+}
+.hb-backdrop.on{opacity:1;pointer-events:auto}
+.hb-head{
+  padding:18px 18px 14px;border-bottom:1px solid rgba(255,255,255,.08);
+  display:flex;align-items:center;gap:10px;flex-shrink:0;
+}
+.hb-head-logo{
+  width:34px;height:34px;border-radius:50%;
+  background:linear-gradient(135deg,var(--gold),#b8922e);
+  display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;
+}
+.hb-head-title{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--gold);line-height:1.1}
+.hb-head-sub{font-size:.66rem;color:rgba(255,255,255,.45);margin-top:2px}
+.hb-close{
+  margin-left:auto;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);
+  color:rgba(255,255,255,.7);width:28px;height:28px;border-radius:7px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:.9rem;transition:all .2s;
+}
+.hb-close:hover{background:rgba(255,255,255,.18);color:#fff}
+.hb-body{flex:1;overflow-y:auto;padding:8px 0 16px}
+.hb-section{padding:10px 16px 6px}
+.hb-section-lbl{
+  color:var(--gold);font-size:.6rem;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;margin-bottom:6px;display:block;
+}
+.hb-item{
+  display:flex;align-items:center;gap:12px;
+  width:100%;padding:10px 16px;background:none;border:none;
+  color:rgba(255,255,255,.85);font-family:'DM Sans',sans-serif;font-size:.84rem;
+  cursor:pointer;text-align:left;text-decoration:none;
+  border-left:3px solid transparent;transition:all .18s ease;
+}
+.hb-item:hover{background:rgba(212,168,71,.1);color:var(--gold);border-left-color:var(--gold)}
+.hb-item.active{background:rgba(212,168,71,.14);color:var(--gold);border-left-color:var(--gold)}
+.hb-item-ico{font-size:1.05rem;width:22px;text-align:center;flex-shrink:0}
+.hb-item-text{flex:1;min-width:0}
+.hb-item-sub{display:block;font-size:.66rem;color:rgba(255,255,255,.4);margin-top:1px}
+.hb-divider{height:1px;background:rgba(255,255,255,.08);margin:8px 16px}
+
+/* Inline mini-widgets inside the hamburger drawer */
+.hb-mini{
+  margin:6px 16px 4px;background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.1);border-radius:9px;padding:10px;
+}
+.hb-mini .lbl{color:rgba(255,255,255,.55);font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px;display:block}
+.hb-mini-row{display:flex;gap:6px}
+.hb-mini select,.hb-mini input{
+  flex:1;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);
+  border-radius:7px;padding:7px 9px;color:#fff;font-family:'DM Sans',sans-serif;
+  font-size:.76rem;outline:none;
+}
+.hb-mini button{
+  background:var(--gold);border:none;border-radius:7px;padding:7px 12px;
+  color:var(--forest);font-weight:700;font-size:.74rem;cursor:pointer;
+}
+.hb-mini-out{font-size:.72rem;color:rgba(255,255,255,.7);margin-top:6px;min-height:14px}
+
+.hb-hist{
+  margin:4px 12px;max-height:170px;overflow-y:auto;
+  background:rgba(255,255,255,.03);border-radius:8px;padding:4px;
+}
+.hb-hist-item{
+  padding:7px 10px;border-radius:6px;cursor:pointer;color:rgba(255,255,255,.78);
+  font-size:.74rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.hb-hist-item:hover{background:rgba(212,168,71,.12);color:var(--gold)}
+.hb-hist-empty{color:rgba(255,255,255,.3);font-size:.72rem;text-align:center;padding:14px}
+
+@media(max-width:480px){
+  .hb-drawer{width:84vw}
+  .hb-btn{width:34px;height:30px}
+  .hb-btn span{width:16px}
+}
+
+/* Drawer backdrop — covers full screen when drawer is open */
+.mob-backdrop{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);
+  z-index:98;opacity:0;transition:opacity .25s ease;
+  backdrop-filter:blur(2px);
+}
+.mob-backdrop.on{display:block;opacity:1}
+
+/* Drawer gets a handle bar at top + rounded corners */
+.mob-drawer{
+  border-top-left-radius:18px;border-top-right-radius:18px;
+  box-shadow:0 -10px 30px rgba(0,0,0,.25);
+}
+.mob-drawer::before{
+  content:'';display:block;width:42px;height:4px;border-radius:4px;
+  background:rgba(255,255,255,.22);margin:0 auto 12px;
+}
+
+/* History items inside the drawer */
+.mob-drawer .mob-hist-list{
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);
+  border-radius:9px;padding:6px;margin-bottom:8px;max-height:160px;overflow-y:auto;
+}
+.mob-drawer .mob-hist-item{
+  color:rgba(255,255,255,.78);font-size:.74rem;padding:7px 9px;border-radius:6px;
+  cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.mob-drawer .mob-hist-item:hover{background:rgba(212,168,71,.15);color:var(--gold)}
+.mob-drawer .mob-hist-empty{color:rgba(255,255,255,.3);font-size:.7rem;text-align:center;padding:14px}
+
+/* ---------- TABLET (769–1024) ---------- */
+@media(min-width:769px) and (max-width:1024px){
+  .hist-sb{width:180px}
+  .sb{width:220px}
+  .brand{font-size:1.05rem}
+  .tab{font-size:.66rem;padding:13px 9px}
+  .nav-a{font-size:.62rem;padding:4px 9px}
+}
+
+/* ---------- MOBILE 768 (refined) ---------- */
+@media(max-width:768px){
+  /* Hide chat-header Saved Trips button — bottom bar replaces it */
+  .c-actions .c-act:not(.mob-only){display:none}
+  .c-actions{margin-left:auto}
+
+  /* History sidebar stays hidden but reachable via drawer */
+  .chat-main{width:100%}
+
+  /* Chat header: brand condenses */
+  .brand{font-size:.95rem;padding:12px 0;margin-right:auto}
+
+  /* Tab nav — keep horizontal scroll but show fade hint */
+  nav{padding:0 6px}
+
+  /* Chips/messages tighter */
+  .msgs{padding:10px 8px;gap:9px}
+  .msg{max-width:92%}
+  .m-av{width:24px;height:24px;font-size:.7rem}
+  .bub{font-size:.82rem;padding:9px 11px;line-height:1.55}
+
+  /* Suggestion chips — limit visible row, allow scroll */
+  .chips-row{padding:5px 8px;gap:5px;overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .chips-row::-webkit-scrollbar{display:none}
+  .sc{flex:0 0 auto;font-size:.7rem;padding:4px 10px}
+
+  /* Input row safe-area */
+  .inp-row{padding:9px 10px env(safe-area-inset-bottom,9px)}
+  #ci{font-size:16px;padding:9px 12px;border-radius:10px} /* 16px stops iOS zoom */
+  #sb{width:40px;height:40px;font-size:1.05rem}
+
+  /* Compare/Trips/Submit panels — tighter padding */
+  .cmp-wrap,.trips-wrap,.fwrap{padding:18px 14px}
+  .cmp-card,.fsec{padding:18px 16px}
+  .frow{flex-direction:column;gap:0}
+  .cmp-row{flex-direction:column}
+  .cmp-row input,.cmp-row select{width:100%}
+
+  /* Hero on Add Gem panel */
+  .hero{padding:28px 20px 22px}
+  .hero h1{font-size:1.45rem}
+  .hero p{font-size:.78rem}
+
+  /* Trip cards stack neatly */
+  .trip-card{flex-direction:column;align-items:stretch;gap:10px}
+  .trip-actions{flex-direction:row;justify-content:flex-end}
+
+  /* Modal becomes near-fullscreen bottom sheet */
+  .modal{
+    max-height:85vh;width:100%;
+    border-bottom-left-radius:0;border-bottom-right-radius:0;
+    margin-top:auto;padding:20px 18px env(safe-area-inset-bottom,20px);
+  }
+  .modal-bg{align-items:flex-end}
+
+  /* Google sign-in button tighter */
+  .g-login{font-size:.6rem;padding:4px 9px;gap:5px}
+  .g-avatar{width:18px;height:18px}
+}
+
+/* ---------- SMALL PHONES (≤480) ---------- */
+@media(max-width:480px){
+  .brand{font-size:.88rem}
+  .tab{font-size:.6rem;padding:11px 7px;letter-spacing:.04em}
+  .nav-a{font-size:.58rem;padding:3px 7px}
+  .c-head{padding:7px 10px}
+  .c-av{width:28px;height:28px;font-size:.78rem}
+  .c-meta h3{font-size:.78rem}
+  .c-meta p{font-size:.58rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+  .bub{font-size:.8rem;padding:8px 10px}
+  .msg{max-width:95%}
+  .mob-bar-btn{font-size:.52rem;min-width:42px;padding:3px 5px}
+  .mob-bar-btn .mbi{font-size:1rem}
+  .mob-drawer{padding:14px;bottom:54px}
+  .hero h1{font-size:1.25rem}
+}
+
+/* ---------- LANDSCAPE SHORT (<480 height) ---------- */
+@media(max-height:480px) and (orientation:landscape){
+  .modal{max-height:92vh}
+  .mob-bar{padding:3px 0 5px}
+  .mob-bar-btn{padding:2px 6px;font-size:.52rem}
+  .app{padding-bottom:48px}
+}
+
+/* Touch-friendly tap minimums on small screens */
+@media(pointer:coarse){
+  .ma,.sc,.act-btn,.nav-a,.tab,.c-act{min-height:34px}
+  .star{font-size:1.4rem;padding:4px}
+}
+
+/* Avoid the chat being hidden behind a virtual keyboard on iOS */
+@supports(-webkit-touch-callout:none){
+  @media(max-width:768px){
+    .msgs{padding-bottom:14px}
+  }
+}
+
+/* ============================================================
+   PREMIUM ITINERARY MAP WIDGET — TripQuest Edition
+   ============================================================ */
+
+/* Root widget container */
+.itin-widget {
+  margin-top: 18px;
+  background: linear-gradient(160deg, #0e1f0e 0%, #1a2e1a 60%, #1e3020 100%);
+  border: 1px solid rgba(212,168,71,0.3);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.45), 0 0 0 1px rgba(212,168,71,0.08);
+  font-family: 'DM Sans', sans-serif;
+  color: var(--cream);
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  animation: widgetSlideIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes widgetSlideIn {
+  from { opacity: 0; transform: translateY(16px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Hero banner */
+.itin-hero {
+  position: relative;
+  height: 140px;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  background: #0a1a0a;
+  flex-shrink: 0;
+}
+.itin-hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.45;
+  transition: opacity 0.5s ease;
+}
+.itin-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(10,26,10,0.95) 0%, rgba(10,26,10,0.3) 60%, transparent 100%);
+}
+.itin-hero-content {
+  position: relative;
+  z-index: 2;
+  padding: 14px 16px;
+  width: 100%;
+}
+.itin-hero-city {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.4rem;
+  color: var(--gold);
+  font-weight: 700;
+  line-height: 1.1;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+}
+.itin-hero-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+.itin-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(212,168,71,0.18);
+  border: 1px solid rgba(212,168,71,0.35);
+  color: var(--gold);
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.itin-hero-days {
+  font-size: 0.72rem;
+  color: rgba(255,255,255,0.65);
+}
+
+/* Header */
+.itin-header {
+  padding: 10px 14px;
+  background: rgba(0,0,0,0.2);
+  border-bottom: 1px solid rgba(212,168,71,0.12);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.itin-header-left { display: flex; flex-direction: column; gap: 1px; }
+.itin-header-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 0.9rem;
+  color: var(--gold);
+  font-weight: 700;
+}
+.itin-header-sub { font-size: 0.62rem; color: var(--sage); }
+.itin-header-actions { display: flex; gap: 6px; align-items: center; }
+.itin-action-btn {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.12);
+  color: rgba(255,255,255,0.75);
+  font-size: 0.65rem;
+  font-family: 'DM Sans', sans-serif;
+  padding: 5px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.itin-action-btn:hover {
+  background: rgba(212,168,71,0.15);
+  border-color: rgba(212,168,71,0.4);
+  color: var(--gold);
+}
+.itin-action-btn.primary {
+  background: linear-gradient(135deg, rgba(212,168,71,0.25), rgba(212,168,71,0.12));
+  border-color: rgba(212,168,71,0.5);
+  color: var(--gold);
+  font-weight: 600;
+}
+.itin-action-btn.primary:hover {
+  background: var(--gold);
+  color: var(--forest);
+}
+
+/* Day Tabs */
+.itin-tabs-wrap {
+  padding: 8px 12px 0;
+  background: rgba(0,0,0,0.1);
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  flex-shrink: 0;
+}
+.itin-tabs-container {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 8px;
+}
+.itin-tabs-container::-webkit-scrollbar { display: none; }
+.itin-tab {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  color: rgba(255,255,255,0.55);
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.22s ease;
+  font-family: 'DM Sans', sans-serif;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.itin-tab:hover {
+  background: rgba(212,168,71,0.12);
+  color: var(--gold);
+  border-color: rgba(212,168,71,0.3);
+}
+.itin-tab.active {
+  background: var(--gold);
+  color: var(--forest);
+  border-color: var(--gold);
+  font-weight: 700;
+  box-shadow: 0 2px 10px rgba(212,168,71,0.35);
+}
+.itin-tab-theme {
+  font-size: 0.55rem;
+  opacity: 0.75;
+  max-width: 80px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Content area */
+.itin-content {
+  display: flex;
+  height: 420px;
+}
+@media (max-width: 768px) {
+  .itin-content { flex-direction: column; height: auto; }
+  .itin-hero { height: 110px; }
+}
+
+/* Stop list side */
+.itin-list-side {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(212,168,71,0.2) transparent;
+}
+.itin-list-side::-webkit-scrollbar { width: 3px; }
+.itin-list-side::-webkit-scrollbar-thumb { background: rgba(212,168,71,0.2); border-radius: 2px; }
+
+/* Map side */
+.itin-map-side {
+  flex: 1.1;
+  position: relative;
+  border-left: 1px solid rgba(255,255,255,0.05);
+  min-width: 0;
+}
+@media (max-width: 768px) {
+  .itin-map-side { height: 270px; border-left: none; border-top: 1px solid rgba(255,255,255,0.06); }
+}
+.itin-map { width: 100%; height: 100%; background: #1a2e1a; }
+
+/* Fullscreen map overlay */
+.itin-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #0a1a0a;
+  display: none;
+  flex-direction: column;
+}
+.itin-fullscreen.on { display: flex; }
+.itin-fs-header {
+  background: rgba(10,26,10,0.95);
+  border-bottom: 1px solid rgba(212,168,71,0.2);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.itin-fs-title { font-family: 'Playfair Display', serif; color: var(--gold); font-size: 1rem; }
+.itin-fs-close {
+  margin-left: auto;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.15);
+  color: rgba(255,255,255,0.8);
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.itin-fs-map { flex: 1; }
+.itin-fs-tabs {
+  background: rgba(10,26,10,0.9);
+  border-top: 1px solid rgba(212,168,71,0.15);
+  padding: 8px 12px;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+.itin-fs-tabs::-webkit-scrollbar { display: none; }
+
+/* Day header in stop list */
+.itin-day-header {
+  font-family: 'Playfair Display', serif;
+  font-size: 0.88rem;
+  color: var(--gold);
+  padding: 2px 0 6px;
+  border-bottom: 1px solid rgba(212,168,71,0.15);
+  margin-bottom: 2px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.itin-day-theme-pill {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.58rem;
+  font-weight: 600;
+  background: rgba(122,158,104,0.15);
+  border: 1px solid rgba(122,158,104,0.3);
+  color: var(--sage);
+  padding: 2px 8px;
+  border-radius: 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Premium Stop Card */
+.itin-stop-card {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  cursor: pointer;
+  position: relative;
+}
+.itin-stop-card:hover {
+  background: rgba(255,255,255,0.07);
+  border-color: rgba(212,168,71,0.3);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+}
+.itin-stop-card.active-stop {
+  border-color: var(--gold);
+  background: rgba(212,168,71,0.06);
+  box-shadow: 0 0 0 2px rgba(212,168,71,0.15);
+}
+
+/* Card media / image */
+.itin-card-media {
+  height: 100px;
+  width: 100%;
+  background-size: cover;
+  background-position: center;
+  background-color: #162a16;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.itin-card-media::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 50px;
+  background: linear-gradient(to top, rgba(10,26,10,0.9), transparent);
+  pointer-events: none;
+}
+.itin-card-media-placeholder {
+  background: linear-gradient(135deg, #162a16 0%, #1e3820 50%, #0a1a0a 100%);
+}
+.itin-card-media-loading {
+  background: linear-gradient(90deg, #162a16 25%, #1e3820 50%, #162a16 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite linear;
+}
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to   { background-position: -200% 0; }
+}
+
+/* Card overlay badges */
+.itin-card-number {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: var(--gold);
+  color: var(--forest);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.65rem;
+  font-weight: 800;
+  z-index: 2;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+}
+.itin-card-gem-badge {
+  position: absolute;
+  top: 8px;
+  left: 36px;
+  background: rgba(196,98,45,0.85);
+  border: 1px solid rgba(196,98,45,0.6);
+  color: #fff;
+  font-size: 0.5rem;
+  padding: 2px 6px;
+  border-radius: 10px;
+  text-transform: uppercase;
+  font-weight: 700;
+  z-index: 2;
+  letter-spacing: 0.05em;
+}
+.itin-card-category-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: rgba(26,46,26,0.85);
+  border: 1px solid rgba(212,168,71,0.2);
+  color: var(--gold);
+  font-size: 0.52rem;
+  padding: 2px 7px;
+  border-radius: 10px;
+  text-transform: uppercase;
+  font-weight: 700;
+  z-index: 2;
+  backdrop-filter: blur(4px);
+}
+.itin-card-wishlist-btn {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  z-index: 3;
+  background: rgba(0,0,0,0.4);
+  border: 1px solid rgba(255,255,255,0.15);
+  color: rgba(255,255,255,0.7);
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: all 0.2s;
+  backdrop-filter: blur(4px);
+}
+.itin-card-wishlist-btn:hover,
+.itin-card-wishlist-btn.saved {
+  background: rgba(196,98,45,0.8);
+  border-color: var(--terra);
+  color: #fff;
+}
+
+/* Card content */
+.itin-card-content {
+  padding: 10px 12px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.itin-card-top-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+}
+.itin-card-name {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.2;
+  flex: 1;
+}
+.itin-card-rating {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.62rem;
+  color: var(--gold);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.itin-card-rating-star { font-size: 0.65rem; }
+.itin-card-time-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.64rem;
+  color: var(--sage);
+}
+.itin-card-time-divider { opacity: 0.3; }
+.itin-card-budget {
+  font-size: 0.62rem;
+  background: rgba(122,158,104,0.12);
+  border: 1px solid rgba(122,158,104,0.25);
+  color: var(--sage);
+  padding: 1px 6px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+.itin-card-desc {
+  font-size: 0.72rem;
+  color: rgba(255,255,255,0.7);
+  line-height: 1.4;
+}
+.itin-card-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 2px;
+}
+.itin-card-highlight-tag {
+  font-size: 0.58rem;
+  background: rgba(212,168,71,0.08);
+  border: 1px solid rgba(212,168,71,0.15);
+  color: rgba(212,168,71,0.8);
+  padding: 1px 6px;
+  border-radius: 8px;
+}
+.itin-card-tip {
+  font-size: 0.62rem;
+  color: rgba(255,255,255,0.4);
+  font-style: italic;
+  margin-top: 2px;
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+/* Card actions */
+.itin-card-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255,255,255,0.05);
+}
+.itin-card-btn {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.75);
+  font-size: 0.6rem;
+  font-family: 'DM Sans', sans-serif;
+  padding: 4px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.18s;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.itin-card-btn:hover {
+  background: rgba(212,168,71,0.15);
+  border-color: rgba(212,168,71,0.35);
+  color: var(--gold);
+}
+.itin-card-btn.saved {
+  background: rgba(122,158,104,0.15);
+  border-color: rgba(122,158,104,0.35);
+  color: var(--sage);
+}
+
+/* Route connector */
+.itin-route-info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 0 14px;
+  padding: 3px 6px 3px 10px;
+  border-left: 1.5px dashed rgba(212,168,71,0.2);
+  font-size: 0.62rem;
+  color: rgba(255,255,255,0.35);
+  min-height: 22px;
+  transition: all 0.3s;
+}
+.itin-route-info.has-route {
+  color: var(--sage);
+  border-left-color: rgba(122,158,104,0.4);
+}
+.itin-route-icon { font-size: 0.7rem; color: var(--gold); flex-shrink: 0; }
+
+/* Action bar below widget */
+.itin-action-bar {
+  display: flex;
+  gap: 6px;
+  padding: 10px 12px;
+  background: rgba(0,0,0,0.25);
+  border-top: 1px solid rgba(212,168,71,0.1);
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+.itin-bar-btn {
+  flex: 1;
+  min-width: 90px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.8);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.65rem;
+  font-weight: 600;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.itin-bar-btn:hover {
+  background: rgba(212,168,71,0.15);
+  border-color: rgba(212,168,71,0.35);
+  color: var(--gold);
+  transform: translateY(-1px);
+}
+.itin-bar-btn.success {
+  background: rgba(122,158,104,0.2);
+  border-color: rgba(122,158,104,0.4);
+  color: var(--sage);
+}
+@media (max-width: 480px) {
+  .itin-action-bar { gap: 5px; }
+  .itin-bar-btn { min-width: 70px; font-size: 0.6rem; padding: 7px 6px; }
+  .itin-hero-city { font-size: 1.15rem; }
+}
+
+/* Info window styling override */
+.itin-info-card {
+  font-family: 'DM Sans', sans-serif;
+  max-width: 240px;
+  padding: 4px;
+}
+.itin-info-card-img {
+  width: 100%;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  display: block;
+}
+.itin-info-card h4 {
+  margin: 0 0 4px;
+  font-family: 'Playfair Display', serif;
+  font-size: 0.95rem;
+  color: #1a2e1a;
+  line-height: 1.2;
+}
+.itin-info-meta {
+  font-size: 0.68rem;
+  color: #7a9e68;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  letter-spacing: 0.04em;
+}
+.itin-info-desc {
+  font-size: 0.76rem;
+  color: #333;
+  line-height: 1.4;
+  margin: 0 0 6px;
+}
+.itin-info-rating {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.68rem;
+  color: #d4a847;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.itin-info-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+}
+.itin-info-btn {
+  flex: 1;
+  padding: 5px 8px;
+  border-radius: 6px;
+  font-size: 0.65rem;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  text-align: center;
+  text-decoration: none;
+  display: inline-block;
+}
+.itin-info-btn.maps {
+  background: #1a2e1a;
+  color: #d4a847;
+}
+.itin-info-btn.save {
+  background: #f0ece4;
+  color: #3d5c2e;
+}
+</style>
+
+</head>
+<body>
+<div class="app">
+  <nav>
+    <button class="hb-btn" id="hb-btn" onclick="toggleHamburger()" aria-label="Open menu" title="Menu">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="brand" id="nav-brand">Culture<span>Quest</span></div>
+    <a class="nav-a" id="nav-home" href="http://localhost:3000/home" target="_top" style="background:rgba(212,168,71,.2);border-color:rgba(212,168,71,.4);color:var(--gold);font-weight:600">🏠 Home</a>
+    <button class="tab on"  onclick="switchTab('chat',this)">🗺️ Plan Trip</button>
+    <button class="tab"     onclick="switchTab('compare',this)">⚖️ Compare</button>
+    <button class="tab"     onclick="switchTab('trips',this)">🔖 Saved</button>
+    <button class="tab"     onclick="switchTab('sub',this)">➕ Add Gem</button>
+    <a class="nav-a" id="nav-group" href="/collab" target="_blank">👥 Group Planner</a>
+    <a class="nav-a" id="nav-split" href="/expenses" target="_blank">💰 Expense Splitter</a>
+    <button class="theme-btn" id="theme-toggle-btn" onclick="toggleTheme()" aria-label="Toggle theme" title="Toggle light/dark mode">☀️</button>
+  </nav>
+
+  <!-- ── CHAT PANEL ── -->
+  <div id="chat-panel" class="panel on">
+    <!-- History sidebar -->
+    <div class="hist-sb" id="hist-sb">
+      <div class="hist-top">
+        <button class="hist-new-btn" id="hist-new-btn" onclick="newChat()">✏️ New Chat</button>
+        <button class="hist-toggle" id="hist-toggle" onclick="toggleHistSidebar()" title="Toggle sidebar">‹</button>
+      </div>
+      <div class="hist-list" id="hist-list">
+        <div class="hist-empty">Your past chats will appear here</div>
+      </div>
+    </div>
+
+    <!-- Main sidebar -->
+    <aside class="sb">
+      <div class="sb-in">
+        <div class="lang-w">
+          <div class="lbl">🌐 Language / भाषा</div>
+          <select class="lang-sel" id="lang-sel" onchange="setLang(this.value)">
+            <option value="English">English</option>
+            <option value="Hindi">हिंदी (Hindi)</option>
+            <option value="Punjabi">ਪੰਜਾਬੀ (Punjabi)</option>
+            <option value="Bengali">বাংলা (Bengali)</option>
+            <option value="Tamil">தமிழ் (Tamil)</option>
+            <option value="Telugu">తెలుగు (Telugu)</option>
+            <option value="Marathi">मराठी (Marathi)</option>
+            <option value="Gujarati">ગુજરાતી (Gujarati)</option>
+            <option value="Kannada">ಕನ್ನಡ (Kannada)</option>
+            <option value="French">Français</option>
+            <option value="Spanish">Español</option>
+            <option value="German">Deutsch</option>
+            <option value="Arabic">العربية</option>
+            <option value="Japanese">日本語</option>
+          </select>
+        </div>
+        <!-- Action buttons -->
+        <div class="action-row">
+          <button class="act-btn" onclick="surpriseMe()">🎲<br>Surprise Me</button>
+          <button class="act-btn" onclick="switchTab('compare',document.querySelectorAll('.tab')[1])">⚖️<br>Compare</button>
+        </div>
+        <div class="ww">
+          <div class="lbl">🌤️ Live Weather</div>
+          <div class="ws"><input id="w-city" placeholder="City name..." onkeydown="if(event.key==='Enter')fetchW()"/><button onclick="fetchW()">Go</button></div>
+          <div class="w-res" id="w-res">
+            <div class="w-main"><img class="w-icon" id="w-icon" src="" alt=""/><div><div class="w-temp" id="w-temp"></div></div><div><div class="w-city" id="w-name"></div><div class="w-cond" id="w-cond"></div></div></div>
+            <div class="w-dets"><div class="w-det"><strong id="w-hum"></strong>Humidity</div><div class="w-det"><strong id="w-wnd"></strong>Wind</div><div class="w-det"><strong id="w-fl"></strong>Feels</div></div>
+          </div>
+          <div class="w-err" id="w-err">City not found</div>
+        </div>
+        <div class="dw">
+          <div class="lbl">🚗 Distance</div>
+          <div class="di"><input id="d-from" placeholder="From city..." onkeydown="if(event.key==='Enter')fetchD()"/><input id="d-to" placeholder="To city..." onkeydown="if(event.key==='Enter')fetchD()"/></div>
+          <button class="db" onclick="fetchD()">Calculate Route</button>
+          <div class="d-res" id="d-res"><div class="d-row"><div class="d-km" id="d-km"></div><div class="d-time" id="d-time"></div></div><div class="d-route" id="d-route"></div></div>
+          <div class="d-err" id="d-err">Could not calculate</div>
+        </div>
+        <div class="rw">
+          <div class="lbl">✨ For You</div>
+          <div id="r-prefs" style="display:none;margin-bottom:6px">
+            <div style="color:rgba(255,255,255,.3);font-size:.58rem;margin-bottom:4px;text-transform:uppercase;letter-spacing:.06em">Your interests</div>
+            <div class="r-ht" id="r-ht"></div>
+          </div>
+          <div class="r-list" id="r-list"><div class="r-em">Start chatting to get<br>personalised picks ✨</div></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:5px">
+            <button class="rc-btn" id="rc-btn" onclick="clearH()" style="display:none">Clear history</button>
+            <button id="r-refresh-btn" onclick="loadR()" style="display:none;background:none;border:none;color:rgba(255,255,255,.2);font-size:.58rem;cursor:pointer;font-family:'DM Sans',sans-serif;text-decoration:underline">↻ Refresh</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Chat main -->
+    <div class="chat-main">
+      <div class="c-head">
+        <div class="c-av">🌿</div>
+        <div class="c-meta">
+          <div class="c-title-row">
+            <h3 id="chat-header-name">TripQuest AI</h3>
+            <div class="status-indicator">
+              <span class="status-dot"></span>
+              <span class="status-text">Online</span>
+            </div>
+          </div>
+          <p id="chat-header-sub">Smart Travel Assistant</p>
+        </div>
+      </div>
+      <div class="msgs" id="msgs"></div>
+      <div class="chips-row">
+        <span class="sc" onclick="sug(this)">🎲 Surprise me!</span>
+        <span class="sc" onclick="sug(this)">3-day trip to Punjab</span>
+        <span class="sc" onclick="sug(this)">Weekend from Delhi</span>
+        <span class="sc" onclick="sug(this)">Hidden cafes</span>
+        <span class="sc" onclick="sug(this)">Budget trip</span>
+        <span class="sc" onclick="sug(this)">Best in winter</span>
+      </div>
+      <div class="inp-row">
+        <textarea id="ci" rows="1" placeholder="Ask in any language — plan trips, find hidden gems..." onkeydown="onKey(event)" oninput="resize(this)"></textarea>
+        <button id="sb" onclick="send()">↑</button>
+      </div>
+    </div>
+  </div>
+
+
+
+  <!-- ── COMPARE PANEL ── -->
+  <div id="compare-panel" class="panel">
+    <div class="cmp-wrap">
+      <div class="cmp-card">
+        <h3>⚖️ Compare Two Destinations</h3>
+        <div class="cmp-row">
+          <input id="cmp-c1" placeholder="City 1 (e.g. Jaipur)"/>
+          <input id="cmp-c2" placeholder="City 2 (e.g. Udaipur)"/>
+          <select id="cmp-days"><option value="2">2 days</option><option value="3" selected>3 days</option><option value="4">4 days</option><option value="5">5 days</option></select>
+        </div>
+        <button class="cmp-btn" onclick="doCompare()">Compare ⚖️</button>
+        <div id="cmp-result"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SAVED TRIPS PANEL ── -->
+  <div id="trips-panel" class="panel">
+    <div class="trips-wrap">
+      <h2 style="font-family:'Playfair Display',serif;color:var(--forest);margin-bottom:18px">🔖 Your Saved Trips</h2>
+      <div id="trips-list"><div style="color:#aaa;font-size:.84rem;text-align:center;padding:40px">No saved trips yet.<br>Save any AI response using the 💾 button in chat.</div></div>
+    </div>
+  </div>
+
+  <!-- ── ADD GEM PANEL ── -->
+  <div id="sub-panel" class="panel">
+    <div class="hero"><h1>Share a <em>Hidden Gem</em></h1><p>Know a secret spot tourists never find? Add it and help travelers discover the real local experience.</p></div>
+    <div class="fwrap">
+      <div class="fsec"><h3>📍 Basic Info</h3>
+        <div class="frow"><div class="fg"><label>Place Name *</label><input class="fi" id="f-name" placeholder="e.g. Chai Wali Gali"/></div><div class="fg"><label>City *</label><input class="fi" id="f-city" placeholder="e.g. Ropar"/></div></div>
+        <div class="frow"><div class="fg"><label>Category *</label><select class="fi" id="f-cat"><option value="">Select...</option><option>Cafe / Tea Stall</option><option>Street Food</option><option>Viewpoint</option><option>Heritage Site</option><option>Market / Bazaar</option><option>Nature Spot</option><option>Temple / Shrine</option><option>Art / Culture</option><option>Night Life</option><option>Other</option></select></div><div class="fg"><label>Budget</label><input class="fi" id="f-budget" placeholder="e.g. Free, Rs.50-100"/></div></div>
+      </div>
+      <div class="fsec"><h3>✍️ Details</h3>
+        <div class="fg"><label>Vibe</label><input class="fi" id="f-vibe" placeholder="e.g. Quiet, nostalgic, misty mornings..."/></div>
+        <div class="fg"><label>Description *</label><textarea class="fi" id="f-desc" placeholder="What makes this place special?"></textarea></div>
+        <div class="fg"><label>Best Time to Visit</label><textarea class="fi" id="f-timing" style="min-height:58px" placeholder="e.g. Winter (Oct-Feb)"></textarea></div>
+        <div class="fg"><label>Food to Try</label><input class="fi" id="f-food" placeholder="e.g. Kulhad chai with butter biscuits"/></div>
+      </div>
+      <div class="fsec"><h3>👤 Your Info</h3>
+        <div class="frow"><div class="fg"><label>Name</label><input class="fi" id="f-who" placeholder="Local guide, resident..."/></div><div class="fg"><label>Contact (optional)</label><input class="fi" id="f-contact" placeholder="Email or phone"/></div></div>
+      </div>
+      <button class="sbtn" id="sub-btn" onclick="submitGem()">📤 Submit Hidden Gem</button>
+      <div class="toast ok" id="t-ok">✅ Submitted! Pending admin review.</div>
+      <div class="toast err" id="t-err"></div>
+  <!-- Mobile bottom navigation bar -->
+  <div class="mob-bar" id="mob-bar">
+    <a class="mob-bar-btn" href="http://localhost:3000/home" target="_top">
+      <span class="mbi">🏠</span>Home
+    </a>
+    <a class="mob-bar-btn" href="http://localhost:3000/explore" target="_top">
+      <span class="mbi">🗺️</span>Explore
+    </a>
+    <button class="mob-bar-btn on" onclick="mobSwitch('chat',this)">
+      <span class="mbi">🤖</span>Assistant
+    </button>
+    <button class="mob-bar-btn" onclick="mobSwitch('saved',this)">
+      <span class="mbi">🔖</span>Saved
+    </button>
+    <a class="mob-bar-btn" href="http://localhost:3000/profile" target="_top">
+      <span class="mbi">👤</span>Profile
+    </a>
+  </div>
+</div>
+
+<!-- Review Modal -->
+<div class="modal-bg" id="review-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3 id="modal-place-name">Rate this place</h3>
+    <div class="stars" id="modal-stars">
+      <span class="star" data-v="1">★</span><span class="star" data-v="2">★</span>
+      <span class="star" data-v="3">★</span><span class="star" data-v="4">★</span>
+      <span class="star" data-v="5">★</span>
+    </div>
+    <textarea id="modal-comment" style="width:100%;border:1.5px solid var(--sand);border-radius:8px;padding:8px;font-family:'DM Sans',sans-serif;font-size:.82rem;margin:8px 0;min-height:70px;background:var(--mist);outline:none" placeholder="Share your experience..."></textarea>
+    <label style="display:flex;align-items:center;gap:6px;font-size:.76rem;color:var(--moss);cursor:pointer;margin-bottom:10px">
+      <input type="checkbox" id="modal-verify"/> ✓ I'm a local — verify this place
+    </label>
+    <button onclick="submitReview()" style="width:100%;background:var(--forest);color:var(--gold);border:none;border-radius:9px;padding:10px;font-family:'DM Sans',sans-serif;font-size:.84rem;cursor:pointer">Submit Review</button>
+    <div id="existing-reviews" style="margin-top:14px"></div>
+  </div>
+</div>
+
+<script>
+const A=""; let lang="English"; let currentPlace=""; let modalRating=5; let allLocations=[];
+
+/* ── Config ── */
+function applyConfig(){
+  const cfg=(typeof APP_CONFIG!=='undefined')?APP_CONFIG:{};
+  const name=cfg.APP_NAME||"CultureQuest";
+  const suffix=cfg.APP_NAME_SUFFIX||"Quest";
+  const prefix=name.replace(suffix,"");
+  document.getElementById('nav-brand').innerHTML=prefix+'<span>'+suffix+'</span>';
+  if(cfg.PAGE_TITLE) document.title=cfg.PAGE_TITLE;
+  const ch=document.getElementById('chat-header-name');
+  if(ch) ch.textContent=name+' AI';
+  const cs=document.getElementById('chat-header-sub');
+  if(cs&&cfg.CHAT_SUBTITLE) cs.textContent=cfg.CHAT_SUBTITLE;
+}
+
+/* ── Tab switching ── */
+function switchTab(id,btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));
+  document.getElementById(id+'-panel').classList.add('on');
+  btn.classList.add('on');
+  if(id==='map') return; // map removed
+  if(id==='trips') loadTrips();
+}
+function setLang(l){lang=l;const h={"Hindi":"हिंदी में पूछें...","Punjabi":"ਪੰਜਾਬੀ ਵਿੱਚ ਪੁੱਛੋ...","English":"Ask in any language..."};document.getElementById('ci').placeholder=h[l]||h.English;}
+
+/* ── Google Auth ── */
+let _gUser=null;
+async function checkAuth(){
+  try{
+    const d=await fetch('/auth/user').then(r=>r.json());
+    _gUser=d.logged_in?d:null;
+  }catch(e){_gUser=null;}
+  renderAuthBtn();
+}
+function renderAuthBtn(){
+  const m=document.getElementById('g-menu');
+  if(!m) return;
+  if(_gUser){
+    m.innerHTML=`<button class="g-login" onclick="toggleGMenu(event)"><img class="g-avatar" src="${_gUser.picture}" onerror="this.style.display='none'" alt=""/>${_gUser.name.split(' ')[0]}</button><div class="g-dropdown"><span class="g-dd-name">${_gUser.name}</span><span class="g-dd-email">${_gUser.email}</span><a class="g-dd-item" href="/auth/logout">Sign out</a></div>`;
+  }else{
+    m.innerHTML=`<a class="g-login" href="/auth/login"><svg width="14" height="14" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>Sign in</a>`;
+  }
+}
+function toggleGMenu(e){e.stopPropagation();document.getElementById('g-menu').classList.toggle('open');}
+document.addEventListener('click',()=>{ const m=document.getElementById('g-menu'); if(m) m.classList.remove('open'); });
+
+/* ── Theme Toggler ── */
+function toggleTheme(){
+  const isDark = document.body.classList.toggle('dark');
+  try { localStorage.setItem('theme', isDark ? 'dark' : 'light'); } catch(e){}
+  updateThemeIcon();
+}
+function updateThemeIcon(){
+  const btn = document.getElementById('theme-toggle-btn');
+  if (!btn) return;
+  const isDark = document.body.classList.contains('dark');
+  btn.innerHTML = isDark ? '🌙' : '☀️';
+}
+
+/* ── Init ── */
+window.addEventListener('DOMContentLoaded',async()=>{
+  // Load saved theme
+  try {
+    const savedTheme = localStorage.getItem('theme');
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+      document.body.classList.add('dark');
+    }
+  } catch(e){}
+  updateThemeIcon();
+  
+  applyConfig();
+  await checkAuth();
+  await loadSB();
+  await loadR();
+  await loadHistory();
+  const cfg=(typeof APP_CONFIG!=='undefined')?APP_CONFIG:{};
+  const welcome=cfg.WELCOME_MESSAGE||"Hey! What brings you to town? Want to hit any specific places or vibes this trip?";
+  botMsg(welcome);
+});
+
+/* ── Chat History Sidebar ── */
+async function loadHistory(){
+  try{
+    const d=await fetch(A+'/api/sessions').then(r=>r.json());
+    const el=document.getElementById('hist-list');
+    if(!d.sessions||!d.sessions.length){
+      el.innerHTML='<div class="hist-empty">Your past chats will appear here</div>';return;
+    }
+    el.innerHTML='';
+    d.sessions.forEach(s=>{
+      const item=document.createElement('div');
+      item.className='hist-item';item.dataset.id=s.id;
+      item.innerHTML='<div class="hi-title">'+s.title+'</div><div class="hi-date">'+s.date+'</div>';
+      item.onclick=()=>loadSession(s.id,item);
+      el.appendChild(item);
+    });
+  }catch(e){}
+}
+
+async function loadSession(sid,el){
+  document.querySelectorAll('.hist-item').forEach(i=>i.classList.remove('active'));
+  el.classList.add('active');
+  try{
+    const d=await fetch(A+'/api/sessions/'+sid).then(r=>r.json());
+    const c=document.getElementById('msgs');c.innerHTML='';
+    d.messages.forEach(m=>{
+      if(m.role==='user') userMsg(m.content);
+      else{
+        const div=document.createElement('div');div.className='msg b';
+        const [cleanText, itinerary] = extractItineraryJsonFromRawText(m.content);
+        const html=formatMsg(cleanText);
+        div.innerHTML='<div class="m-av">🌿</div><div class="bub">'+html+'</div>';
+        c.appendChild(div);
+        if (itinerary) {
+          const mapWidget = document.createElement('div');
+          mapWidget.className = 'itin-widget';
+          div.querySelector('.bub').appendChild(mapWidget);
+          renderItineraryWidget(itinerary, mapWidget);
+        }
+      }
+    });
+    c.scrollTop=c.scrollHeight;
+  }catch(e){}
+}
+
+function newChat(){
+  document.getElementById('msgs').innerHTML='';
+  document.querySelectorAll('.hist-item').forEach(i=>i.classList.remove('active'));
+  const cfg=(typeof APP_CONFIG!=='undefined')?APP_CONFIG:{};
+  botMsg(cfg.WELCOME_MESSAGE||"Hey! Where are we planning next? 🗺️");
+}
+
+/* ── Locations sidebar ── */
+async function loadSB(){
+  try{
+    const d=await fetch(A+'/api/locations').then(r=>r.json());
+    allLocations=d.locations||[];
+    // init map markers (no-op now map is removed)
+  }catch(e){}
+}
+
+async function vp(nm,cy){
+  try{await fetch(A+'/api/track-view',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({place_name:nm})});await loadR();}catch(e){}
+  document.getElementById('ci').value='Tell me about '+nm+' in '+cy;send();
+}
+
+// Extract preference keywords from chat history stored in memory/sessions
+function extractPrefsFromHistory(){
+  const keys=['mountain','beach','heritage','fort','temple','food','cafe','wildlife','nature','adventure','budget','luxury','spiritual','shopping','art','festival','trekking','waterfall','palace','lake'];
+  const history=JSON.parse(localStorage.getItem('cq_pref_history')||'[]');
+  const counts={};
+  history.forEach(h=>{
+    const lower=h.toLowerCase();
+    keys.forEach(k=>{if(lower.includes(k)){counts[k]=(counts[k]||0)+1;}});
+  });
+  return Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,5).map(e=>e[0]);
+}
+
+function trackUserMessage(msg){
+  const history=JSON.parse(localStorage.getItem('cq_pref_history')||'[]');
+  history.unshift(msg);
+  localStorage.setItem('cq_pref_history',JSON.stringify(history.slice(0,50)));
+}
+
+async function loadR(){
+  try{
+    const d=await fetch(A+'/api/recommendations?n=5').then(r=>r.json());
+    const rl=document.getElementById('r-list'),
+          rh=document.getElementById('r-ht'),
+          rb=document.getElementById('rc-btn'),
+          rp=document.getElementById('r-prefs'),
+          rf=document.getElementById('r-refresh-btn');
+
+    // Extract local prefs from stored message history
+    const localPrefs=extractPrefsFromHistory();
+    const serverPrefs=(d.based_on||[]).slice(0,3);
+    const allPrefs=[...new Set([...serverPrefs,...localPrefs])].slice(0,5);
+
+    // Show preference tags
+    if(allPrefs.length){
+      rh.innerHTML=allPrefs.map(h=>'<span class="rht">'+h+'</span>').join('');
+      rp.style.display='block';
+      rb.style.display='block';
+      if(rf) rf.style.display='block';
+    }
+
+    if(!d.recommendations||!d.recommendations.length){
+      rl.innerHTML='<div class="r-em">Chat about destinations<br>to get personalised picks ✨</div>';
+      return;
+    }
+    rl.innerHTML='';
+    d.recommendations.forEach(rec=>{
+      const tp=(rec["type of location"]||"").toLowerCase(),
+            ig=tp.includes("hidden")||tp.includes("local"),
+            c=document.createElement('div');
+      c.className='rc'+(ig?' gc':'');
+      // Reason shown as a preference match hint
+      const reason=rec["reason"]||'';
+      c.innerHTML=
+        '<div class="r-nm">'+rec["Place Name"]+'</div>'+
+        '<div class="r-cy">'+rec["City"]+' · '+rec["Category"]+'</div>'+
+        (reason?'<div class="r-rs">'+reason+'</div>':'')+
+        '<span class="r-bd '+(ig?'gem':'off')+'">'+(ig?'🔴 Hidden Gem':'🟢 Official')+'</span>';
+      c.onclick=()=>vp(rec["Place Name"],rec["City"]);
+      rl.appendChild(c);
+    });
+  }catch(e){}
+}
+
+async function clearH(){
+  try{await fetch(A+'/api/clear-history',{method:'POST'});}catch(e){}
+  document.getElementById('r-list').innerHTML='<div class="r-em">History cleared</div>';
+  document.getElementById('r-ht').innerHTML='';document.getElementById('rc-btn').style.display='none';
+}
+
+/* ── Weather / Distance ── */
+async function fetchW(){
+  const cy=document.getElementById('w-city').value.trim();if(!cy)return;
+  document.getElementById('w-res').style.display='none';document.getElementById('w-err').style.display='none';
+  try{
+    const r=await fetch(A+'/api/weather/'+encodeURIComponent(cy)),d=await r.json();
+    if(!r.ok){document.getElementById('w-err').style.display='block';return;}
+    document.getElementById('w-icon').src=d.icon;document.getElementById('w-temp').textContent=d.temp_c+'°C';
+    document.getElementById('w-name').textContent=d.city;document.getElementById('w-cond').textContent=d.emoji+' '+d.condition;
+    document.getElementById('w-hum').textContent=d.humidity+'%';document.getElementById('w-wnd').textContent=d.wind_kph+' kph';
+    document.getElementById('w-fl').textContent=d.feels_like+'°C';document.getElementById('w-res').style.display='block';
+  }catch(e){document.getElementById('w-err').style.display='block';}
+}
+
+async function fetchD(){
+  const fr=document.getElementById('d-from').value.trim(),to=document.getElementById('d-to').value.trim();if(!fr||!to)return;
+  document.getElementById('d-res').style.display='none';document.getElementById('d-err').style.display='none';
+  try{
+    const r=await fetch(A+'/api/distance?from='+encodeURIComponent(fr)+'&to='+encodeURIComponent(to)),d=await r.json();
+    if(!r.ok){document.getElementById('d-err').style.display='block';return;}
+    document.getElementById('d-km').textContent=d.distance_km+' km';document.getElementById('d-time').textContent=d.duration_text;
+    document.getElementById('d-route').textContent=fr+' to '+to;document.getElementById('d-res').style.display='block';
+  }catch(e){document.getElementById('d-err').style.display='block';}
+}
+
+/* ── Sidebar toggle ── */
+function toggleHistSidebar(){
+  const sb=document.getElementById('hist-sb');
+  const btn=document.getElementById('hist-toggle');
+  sb.classList.toggle('collapsed');
+  btn.textContent=sb.classList.contains('collapsed')?'›':'‹';
+}
+
+/* ── Compare ── */
+async function doCompare(){
+  const c1=document.getElementById('cmp-c1').value.trim(),c2=document.getElementById('cmp-c2').value.trim(),days=document.getElementById('cmp-days').value;
+  if(!c1||!c2){alert('Enter both city names');return;}
+  const res=document.getElementById('cmp-result');
+  res.style.display='block';res.textContent='Comparing...';
+  try{
+    const d=await fetch(A+'/api/compare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({city1:c1,city2:c2,days,language:lang})}).then(r=>r.json());
+    res.innerHTML=formatMsg(d.reply||d.error);
+  }catch(e){res.textContent='Server not reachable.';}
+}
+
+/* ── Surprise Me ── */
+async function surpriseMe(){
+  const sb=document.getElementById('sb');sb.disabled=true;
+  userMsg('🎲 Surprise me!');
+  const t=showTyping();
+  try{
+    const d=await fetch(A+'/api/surprise',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({language:lang})}).then(r=>r.json());
+    t.remove();
+    const html=formatMsg(d.reply||d.error||'Something went wrong.');
+    await botMsgHtml(html, null, d.itinerary);
+    await loadHistory();
+  }catch(e){t.remove();await botMsgHtml('Cannot reach server.');}
+  sb.disabled=false;
+}
+
+/* ── Saved Trips ── */
+async function loadTrips(){
+  try{
+    const d=await fetch(A+'/api/trips').then(r=>r.json());
+    const el=document.getElementById('trips-list');
+    if(!d.trips||!d.trips.length){
+      el.innerHTML='<div style="color:#aaa;font-size:.84rem;text-align:center;padding:40px">No saved trips yet.<br>Save any AI response using the 💾 button in chat.</div>';return;
+    }
+    el.innerHTML='';
+    d.trips.forEach(trip=>{
+      const card=document.createElement('div');card.className='trip-card';
+      card.innerHTML=`<div class="trip-body"><div class="trip-title">${trip.title}</div><div class="trip-preview">${trip.content.replace(/<[^>]*>/g,'').slice(0,80)}…</div><div class="trip-date">Saved ${trip.saved_at}</div></div>
+      <div class="trip-actions">
+        <button class="trip-btn share" onclick="shareTrip('${trip.id}','${trip.title.replace(/'/g,"\\'")}',this)">🔗 Share</button>
+        <button class="trip-btn del" onclick="deleteTrip('${trip.id}',this)">🗑️</button>
+      </div>`;
+      el.appendChild(card);
+    });
+  }catch(e){}
+}
+
+async function saveCurrentMsg(content,btn){
+  const title=content.replace(/<[^>]*>/g,'').slice(0,40)+'…';
+  try{
+    await fetch(A+'/api/trips',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title,content})});
+    btn.textContent='✅ Saved';btn.classList.add('saved');
+  }catch(e){}
+}
+
+async function shareTrip(tid,title,btn){
+  try{
+    const trips=await fetch(A+'/api/trips').then(r=>r.json());
+    const trip=trips.trips.find(t=>t.id===tid);if(!trip)return;
+    const d=await fetch(A+'/api/share',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title,content:trip.content})}).then(r=>r.json());
+    const url=window.location.origin+d.url;
+    // Show link
+    let linkEl=btn.parentElement.nextElementSibling;
+    if(!linkEl||!linkEl.classList.contains('share-link')){linkEl=document.createElement('div');linkEl.className='share-link';btn.closest('.trip-card').appendChild(linkEl);}
+    linkEl.textContent=url;linkEl.style.display='block';
+    navigator.clipboard?.writeText(url);
+    btn.textContent='✅ Copied!';
+  }catch(e){}
+}
+
+async function deleteTrip(tid,btn){
+  if(!confirm('Delete this saved trip?'))return;
+  await fetch(A+'/api/trips/'+tid,{method:'DELETE'});
+  btn.closest('.trip-card').remove();
+}
+
+/* ── Reviews ── */
+function openReview(placeName){
+  currentPlace=placeName;modalRating=5;
+  document.getElementById('modal-place-name').textContent='⭐ '+placeName;
+  document.getElementById('modal-comment').value='';
+  document.getElementById('modal-verify').checked=false;
+  updateStars(5);
+  loadExistingReviews(placeName);
+  document.getElementById('review-modal').classList.add('on');
+}
+function closeModal(){document.getElementById('review-modal').classList.remove('on');}
+function updateStars(v){
+  modalRating=v;
+  document.querySelectorAll('.star').forEach(s=>{s.classList.toggle('on',parseInt(s.dataset.v)<=v);});
+}
+document.querySelectorAll('.star').forEach(s=>{s.onclick=()=>updateStars(parseInt(s.dataset.v));});
+async function loadExistingReviews(place){
+  try{
+    const d=await fetch(A+'/api/reviews/'+encodeURIComponent(place)).then(r=>r.json());
+    const el=document.getElementById('existing-reviews');
+    if(!d.count){el.innerHTML='<div style="color:#aaa;font-size:.74rem;text-align:center">No reviews yet — be first!</div>';return;}
+    el.innerHTML='<div style="font-size:.72rem;color:#888;margin-bottom:8px">'+d.count+' review(s) · Avg: '+'★'.repeat(Math.round(d.avg_rating))+' '+d.avg_rating+
+    (d.locally_verified?'<span class="verify-badge" style="margin-left:8px">✓ Locals Verified</span>':'')+'</div>'+
+    d.reviews.slice(0,3).map(r=>'<div style="background:var(--mist);border-radius:8px;padding:8px;margin-bottom:6px;font-size:.76rem"><span style="color:var(--gold)">'+'★'.repeat(r.rating)+'</span> <span style="color:#555">'+r.comment+'</span><div style="color:#bbb;font-size:.65rem;margin-top:2px">'+r.ts+'</div></div>').join('');
+  }catch(e){}
+}
+async function submitReview(){
+  const comment=document.getElementById('modal-comment').value.trim();
+  const verify=document.getElementById('modal-verify').checked;
+  try{
+    await fetch(A+'/api/reviews/'+encodeURIComponent(currentPlace),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({rating:modalRating,comment,verify})});
+    closeModal();
+  }catch(e){}
+}
+
+/* ── Chat ── */
+function formatMsg(text){
+  // Safety net: strip any ```json ... ``` blocks that slipped through the backend extractor
+  const safe = (text||'').replace(/```json[\s\S]*?```/gi, '').replace(/```[\s\S]*?```/gi, '').trim();
+  return safe.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\*(.*?)\*/g,'<em>$1</em>').replace(/\n\n/g,'<br><br>').replace(/\n/g,'<br>');
+}
+
+function typewriterHTML(container,html,speed){
+  return new Promise(resolve=>{
+    const segs=[];let i=0;
+    while(i<html.length){
+      if(html[i]==='<'){const end=html.indexOf('>',i);if(end!==-1){segs.push({text:html.slice(i,end+1),isTag:true});i=end+1;continue;}}
+      if(html[i]==='&'){const end=html.indexOf(';',i);if(end!==-1&&end-i<=8){segs.push({text:html.slice(i,end+1),isTag:false,entity:true});i=end+1;continue;}}
+      segs.push({text:html[i],isTag:false});i++;
+    }
+    let idx=0,rendered='';
+    const cfg=(typeof APP_CONFIG!=='undefined')?APP_CONFIG:{};
+    const spd=cfg.TYPEWRITER_SPEED_MS!==undefined?cfg.TYPEWRITER_SPEED_MS:speed;
+    function tick(){
+      if(idx>=segs.length){resolve();return;}
+      const seg=segs[idx++];rendered+=seg.text;
+      while(idx<segs.length&&segs[idx].isTag){rendered+=segs[idx++].text;}
+      container.innerHTML=rendered;
+      const c=document.getElementById('msgs');if(c)c.scrollTop=c.scrollHeight;
+      setTimeout(tick,seg.isTag||seg.entity?0:spd);
+    }
+    tick();
+  });
+}
+
+function showTyping(){
+  const c=document.getElementById('msgs'),t=document.createElement('div');
+  t.className='msg b';t.innerHTML='<div class="m-av">🌿</div><div class="bub"><div class="typing"><div class="td"></div><div class="td"></div><div class="td"></div></div></div>';
+  c.appendChild(t);c.scrollTop=c.scrollHeight;return t;
+}
+
+async function botMsgHtml(html, placeName, itinerary){
+  const c=document.getElementById('msgs');
+  const m=document.createElement('div');m.className='msg b';
+  const bub=document.createElement('div');bub.className='bub';
+  const av=document.createElement('div');av.className='m-av';av.textContent='🌿';
+  m.appendChild(av);m.appendChild(bub);c.appendChild(m);c.scrollTop=c.scrollHeight;
+  await typewriterHTML(bub,html,18);
+  // Add action buttons
+  const actions=document.createElement('div');actions.className='msg-actions';
+  const isItinerary = itinerary || html.includes("itin-card") || html.includes("itin-day") || html.includes("itin-widget") || html.includes("Itinerary");
+  
+  if (isItinerary) {
+    const saveBtn=document.createElement('button');saveBtn.className='ma';saveBtn.textContent='💾 Save Trip';
+    saveBtn.onclick=()=>saveCurrentMsg(html,saveBtn);
+    actions.appendChild(saveBtn);
+
+    const downloadPdfBtn=document.createElement('button');downloadPdfBtn.className='ma';downloadPdfBtn.textContent='📄 PDF Itinerary';
+    downloadPdfBtn.onclick=()=>{
+      const tempDiv = document.createElement('div');
+      tempDiv.innerHTML = html;
+      let markdown = tempDiv.innerHTML
+        .replace(/<strong>(.*?)<\/strong>/gi, '**$1**')
+        .replace(/<em>(.*?)<\/em>/gi, '*$1*')
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<[^>]*>/g, '');
+      window.parent.postMessage({
+        type: 'download_pdf',
+        title: 'TripQuest Itinerary',
+        content: markdown
+      }, '*');
+    };
+    actions.appendChild(downloadPdfBtn);
+    if(placeName){
+      const reviewBtn=document.createElement('button');reviewBtn.className='ma';reviewBtn.textContent='⭐ Rate';
+      reviewBtn.onclick=()=>openReview(placeName);
+      actions.appendChild(reviewBtn);
+      const verifyBtn=document.createElement('button');verifyBtn.className='ma';verifyBtn.textContent='✓ Locals Verify';
+      verifyBtn.onclick=async()=>{
+        const d=await fetch(A+'/api/verify/'+encodeURIComponent(placeName),{method:'POST'}).then(r=>r.json());
+        verifyBtn.textContent='✓ Verified ('+d.verify_count+')';verifyBtn.classList.add('saved');
+      };
+      actions.appendChild(verifyBtn);
+    }
+    // Share button
+    const shareBtn=document.createElement('button');shareBtn.className='ma';shareBtn.textContent='🔗 Share';
+    shareBtn.onclick=async()=>{
+      const d=await fetch(A+'/api/share',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:'My Trip Plan',content:html})}).then(r=>r.json());
+      const url=window.location.origin+d.url;navigator.clipboard?.writeText(url);shareBtn.textContent='✅ Link copied!';
+    };
+    actions.appendChild(shareBtn);
+  } else {
+    // No action links added to general bot messages
+  }
+  bub.appendChild(actions);
+
+  if (itinerary) {
+    const mapWidget = document.createElement('div');
+    mapWidget.className = 'itin-widget';
+    bub.appendChild(mapWidget);
+    renderItineraryWidget(itinerary, mapWidget);
+  }
+}
+
+function botMsg(html, itinerary){
+  const c=document.getElementById('msgs'),t=showTyping();
+  return new Promise(res=>setTimeout(async()=>{t.remove();await botMsgHtml(html, null, itinerary);res();},500+Math.random()*300));
+}
+
+function userMsg(t){
+  const c=document.getElementById('msgs'),m=document.createElement('div');
+  m.className='msg u';m.innerHTML='<div class="m-av">✈️</div><div class="bub">'+t+'</div>';
+  c.appendChild(m);c.scrollTop=c.scrollHeight;
+}
+
+function onKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}}
+function resize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,100)+'px';}
+function sug(el){
+  const txt=el.textContent.replace('🎲 ','');
+  if(txt.includes('Surprise')){surpriseMe();return;}
+  document.getElementById('ci').value=txt;send();
+}
+
+async function send(){
+  const ci=document.getElementById('ci'),tx=ci.value.trim();if(!tx)return;
+  ci.value='';ci.style.height='auto';
+  const sb=document.getElementById('sb');sb.disabled=true;
+  userMsg(tx);
+  trackUserMessage(tx);
+  const lw=tx.toLowerCase();
+  if((lw.includes('weather')||lw.includes('temperature'))&&lw.includes('in')){const m=tx.match(/in\s+([A-Za-z\s]+?)(?:\?|$)/i);if(m){document.getElementById('w-city').value=m[1].trim();fetchW();}}
+  if(lw.includes('far')||lw.includes('distance')){const fm=tx.match(/from\s+([A-Za-z\s]+?)\s+to\s+/i),tm=tx.match(/to\s+([A-Za-z\s]+?)(?:\?|$)/i);if(fm&&tm){document.getElementById('d-from').value=fm[1].trim();document.getElementById('d-to').value=tm[1].trim();fetchD();}}
+  const am=tx.match(/(?:about|tell me about)\s+([A-Za-z\s]+?)(?:\s+in\s+|\?|$)/i);
+  if(am&&am[1].trim().length>3){fetch(A+'/api/track-view',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({place_name:am[1].trim()})}).then(()=>loadR()).catch(()=>{});}
+  const t=showTyping();
+  try{
+    const d=await fetch(A+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:tx,language:lang})}).then(r=>r.json());
+    t.remove();
+    const html=formatMsg(d.reply||d.error||'Something went wrong.');
+    const placeName=am&&am[1].trim().length>3?am[1].trim():null;
+    await botMsgHtml(html,placeName,d.itinerary);
+    await loadHistory();
+  }catch(e){t.remove();await botMsgHtml('Cannot reach the server. Make sure app.py is running.');}
+  sb.disabled=false;ci.focus();
+}
+
+/* ── Submit Gem ── */
+async function submitGem(){
+  const nm=document.getElementById('f-name').value.trim(),cy=document.getElementById('f-city').value.trim(),ct=document.getElementById('f-cat').value,dc=document.getElementById('f-desc').value.trim();
+  if(!nm||!cy||!ct||!dc){alert('Fill Name, City, Category and Description.');return;}
+  const btn=document.getElementById('sub-btn');btn.disabled=true;btn.textContent='Submitting...';
+  try{
+    const r=await fetch(A+'/api/submit-gem',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:nm,city:cy,category:ct,vibe:document.getElementById('f-vibe').value.trim(),budget:document.getElementById('f-budget').value.trim(),description:dc,timing:document.getElementById('f-timing').value.trim(),food:document.getElementById('f-food').value.trim(),submitter:document.getElementById('f-who').value.trim(),contact:document.getElementById('f-contact').value.trim()})});
+    const d=await r.json();
+    if(r.ok){['f-name','f-city','f-vibe','f-budget','f-desc','f-timing','f-food','f-who','f-contact'].forEach(id=>document.getElementById(id).value='');document.getElementById('f-cat').value='';const ok=document.getElementById('t-ok');ok.style.display='block';setTimeout(()=>ok.style.display='none',5000);}
+    else{const er=document.getElementById('t-err');er.textContent='Error: '+(d.error||'failed');er.style.display='block';setTimeout(()=>er.style.display='none',5000);}
+  }catch(e){document.getElementById('t-err').textContent='Cannot reach server.';document.getElementById('t-err').style.display='block';}
+  btn.disabled=false;btn.textContent='📤 Submit Hidden Gem';
+}
+
+function downloadAllChatPdf() {
+  const msgsEl = document.getElementById('msgs');
+  if (!msgsEl || !msgsEl.children.length) {
+    alert("No conversation history to download yet.");
+    return;
+  }
+  let transcript = "";
+  Array.from(msgsEl.children).forEach(msg => {
+    const isUser = msg.classList.contains('u');
+    const roleName = isUser ? 'User' : 'CultureQuest AI';
+    const bubble = msg.querySelector('.bub');
+    if (!bubble) return;
+    
+    let content = bubble.innerHTML;
+    // Extract clone to strip msg-actions safely
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = content;
+    const actions = tempDiv.querySelector('.msg-actions');
+    if (actions) actions.remove();
+    
+    let markdown = tempDiv.innerHTML
+      .replace(/<strong>(.*?)<\/strong>/gi, '**$1**')
+      .replace(/<em>(.*?)<\/em>/gi, '*$1*')
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<[^>]*>/g, '');
+      
+    transcript += `### ${roleName}\n${markdown}\n\n`;
+  });
+  
+  window.parent.postMessage({
+    type: 'download_pdf',
+    title: 'CultureQuest Conversation Transcript',
+    content: transcript
+  }, '*');
+}
+
+/* ============================================================
+   ITINERARY INTERACTIVE MAP ENGINE
+   ============================================================ */
+let gmapsLoaded = false;
+let gmapsLoadingPromise = null;
+
+function loadGoogleMaps() {
+  if (gmapsLoaded) return Promise.resolve();
+  if (gmapsLoadingPromise) return gmapsLoadingPromise;
+
+  gmapsLoadingPromise = fetch(A + '/api/config/keys')
+    .then(r => r.json())
+    .then(data => {
+      const apiKey = data.gmaps;
+      if (!apiKey) {
+        throw new Error("Google Maps API key not configured on server.");
+      }
+      return new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = `https://maps.googleapis.com/maps/api/js?key=${apiKey}&libraries=places`;
+        script.async = true;
+        script.defer = true;
+        script.onload = () => {
+          gmapsLoaded = true;
+          resolve();
+        };
+        script.onerror = () => {
+          reject(new Error("Failed to load Google Maps script."));
+        };
+        document.head.appendChild(script);
+      });
+    })
+    .catch(err => {
+      console.error("Google Maps load error:", err);
+      gmapsLoadingPromise = null;
+      throw err;
+    });
+
+  return gmapsLoadingPromise;
+}
+
+function extractItineraryJsonFromRawText(text) {
+  if (!text) return [text, null];
+
+  // PRIMARY: match ```json ... ``` using GREEDY inner capture to handle large nested JSON
+  const fenceRe = /```json\s*\n?([\s\S]+?)\n?\s*```/;
+  const fenceMatch = text.match(fenceRe);
+  if (fenceMatch) {
+    const jsonStr = fenceMatch[1].trim();
+    const cleanText = text.replace(fenceRe, '').trim();
+    try {
+      const itinerary = JSON.parse(jsonStr);
+      if (itinerary && Array.isArray(itinerary.days)) {
+        return [cleanText, itinerary];
+      }
+    } catch (e) {
+      // Try to fix trailing-comma issues common in LLM output
+      try {
+        const fixed = jsonStr.replace(/,\s*([}\]])/g, '$1');
+        const itinerary = JSON.parse(fixed);
+        if (itinerary && Array.isArray(itinerary.days)) {
+          return [cleanText, itinerary];
+        }
+      } catch (e2) {
+        console.warn('extractItineraryJson: JSON parse failed after fix', e2);
+      }
+    }
+  }
+
+  // FALLBACK: bare JSON object with "city" and "days" keys
+  // Use a greedy match from the first { containing "city" to the final }
+  const bareRe = /(\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*"city"(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\})/;
+  const bareMatch = text.match(bareRe);
+  if (bareMatch) {
+    try {
+      const itinerary = JSON.parse(bareMatch[1].trim());
+      if (itinerary && Array.isArray(itinerary.days)) {
+        const cleanText = text.replace(bareMatch[1], '').trim();
+        return [cleanText, itinerary];
+      }
+    } catch (e) {}
+  }
+
+  return [text, null];
+}
+
+async function fetchPexelsImage(query, apiKey) {
+  if (!apiKey) return null;
+  try {
+    const res = await fetch(`https://api.pexels.com/v1/search?query=${encodeURIComponent(query)}&per_page=1`, {
+      headers: {
+        Authorization: apiKey
+      }
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (data.photos && data.photos.length > 0) {
+      return data.photos[0].src.medium;
+    }
+  } catch (e) {
+    console.error("Pexels fetch error", e);
+  }
+  return null;
+}
+
+function geocodeWithRetry(geocoder, address, retries = 3, delay = 200) {
+  return new Promise((resolve) => {
+    function attempt(n) {
+      geocoder.geocode({ address }, (results, status) => {
+        if (status === 'OK' && results[0]) {
+          resolve(results[0].geometry.location);
+        } else if (status === 'OVER_QUERY_LIMIT' && n > 0) {
+          setTimeout(() => attempt(n - 1), delay);
+        } else {
+          resolve(null);
+        }
+      });
+    }
+    attempt(retries);
+  });
+}
+
+async function renderItineraryWidget(itinerary, widgetContainer) {
+  widgetContainer.innerHTML = `<div style="padding: 20px; text-align: center; color: var(--gold); font-size: 0.8rem;">🗺️ Loading Interactive Itinerary...</div>`;
+  try {
+    await loadGoogleMaps();
+    const configKeys = await fetch(A + '/api/config/keys').then(r => r.json());
+    await buildItineraryWidget(itinerary, widgetContainer, configKeys.pexels);
+  } catch (e) {
+    widgetContainer.innerHTML = `<div style="padding: 20px; text-align: center; color: var(--terra); font-size: 0.8rem;">❌ Failed to load Google Maps: ${e.message}</div>`;
+  }
+}
+
+async function buildItineraryWidget(itinerary, container, pexelsApiKey) {
+  const city = itinerary.city;
+  const days = itinerary.days;
+  const duration = itinerary.duration || days.length;
+  
+  container.innerHTML = `
+    <div class="itin-hero">
+      <img class="itin-hero-img" src="" alt="${city}" />
+      <div class="itin-hero-overlay"></div>
+      <div class="itin-hero-content">
+        <div class="itin-hero-city">${city}</div>
+        <div class="itin-hero-meta">
+          <span class="itin-hero-badge">Trip Itinerary</span>
+          <span class="itin-hero-days">${duration} Days</span>
+        </div>
+      </div>
+    </div>
+    <div class="itin-header">
+      <div class="itin-header-left">
+        <span class="itin-header-title">Interactive Route — ${city}</span>
+        <span class="itin-header-sub">Customized ${duration}-day journey</span>
+      </div>
+      <div class="itin-header-actions">
+        <button class="itin-action-btn fullscreen-btn primary">🗺️ Fullscreen Map</button>
+      </div>
+    </div>
+    <div class="itin-tabs-wrap">
+      <div class="itin-tabs-container">
+        ${days.map(d => `
+          <button class="itin-tab" data-day="${d.day}">
+            Day ${d.day}
+            ${d.theme ? `<span class="itin-tab-theme">${d.theme}</span>` : ''}
+          </button>
+        `).join('')}
+        <button class="itin-tab" data-day="all">All Days</button>
+      </div>
+    </div>
+    <div class="itin-content">
+      <div class="itin-list-side"></div>
+      <div class="itin-map-side">
+        <div class="itin-map"></div>
+      </div>
+    </div>
+    <div class="itin-action-bar">
+      <button class="itin-bar-btn save-trip-btn">💾 Save Trip</button>
+      <button class="itin-bar-btn export-pdf-btn">📄 Export PDF</button>
+    </div>
+  `;
+  
+  const heroImg = container.querySelector('.itin-hero-img');
+  if (pexelsApiKey && heroImg) {
+    const heroQuery = itinerary.hero_image_query || `${city} India travel landscape`;
+    fetchPexelsImage(heroQuery, pexelsApiKey).then(url => {
+      if (url) heroImg.src = url;
+    });
+  }
+
+  const listSide = container.querySelector('.itin-list-side');
+  const mapElement = container.querySelector('.itin-map');
+  const tabs = container.querySelectorAll('.itin-tab');
+  
+  const mapStyle = [
+    { "elementType": "geometry", "stylers": [{ "color": "#1c2c1c" }] },
+    { "elementType": "labels.text.stroke", "stylers": [{ "color": "#1a2e1a" }] },
+    { "elementType": "labels.text.fill", "stylers": [{ "color": "#8da48d" }] },
+    { "featureType": "administrative.locality", "elementType": "labels.text.fill", "stylers": [{ "color": "#d4a847" }] },
+    { "featureType": "poi", "elementType": "labels.text.fill", "stylers": [{ "color": "#7a9e68" }] },
+    { "featureType": "poi.park", "elementType": "geometry", "stylers": [{ "color": "#122012" }] },
+    { "featureType": "poi.park", "elementType": "labels.text.fill", "stylers": [{ "color": "#5c825c" }] },
+    { "featureType": "road", "elementType": "geometry", "stylers": [{ "color": "#243c24" }] },
+    { "featureType": "road", "elementType": "geometry.stroke", "stylers": [{ "color": "#1d2e1d" }] },
+    { "featureType": "road", "elementType": "labels.text.fill", "stylers": [{ "color": "#6b8b6b" }] },
+    { "featureType": "road.highway", "elementType": "geometry", "stylers": [{ "color": "#304d30" }] },
+    { "featureType": "road.highway", "elementType": "geometry.stroke", "stylers": [{ "color": "#1d2e1d" }] },
+    { "featureType": "road.highway", "elementType": "labels.text.fill", "stylers": [{ "color": "#d4a847" }] },
+    { "featureType": "water", "elementType": "geometry", "stylers": [{ "color": "#0d1a0d" }] },
+    { "featureType": "water", "elementType": "labels.text.fill", "stylers": [{ "color": "#3d5c2e" }] }
+  ];
+  
+  const map = new google.maps.Map(mapElement, {
+    center: { lat: 20.5937, lng: 78.9629 },
+    zoom: 5,
+    styles: mapStyle,
+    mapTypeControl: false,
+    streetViewControl: false,
+    fullscreenControl: false
+  });
+  
+  const geocoder = new google.maps.Geocoder();
+  const geocodePromises = [];
+  
+  days.forEach(d => {
+    d.stops.forEach((stop) => {
+      const p = geocodeWithRetry(geocoder, `${stop.name}, ${city}`).then(coords => {
+        if (coords) stop.coords = coords;
+      });
+      geocodePromises.push(p);
+    });
+  });
+  
+  await Promise.all(geocodePromises);
+  
+  let currentMarkers = [];
+  let currentDirections = [];
+  const infoWindow = new google.maps.InfoWindow();
+
+  async function loadCardImage(stop, imgElement, pexelsKey) {
+    if (!pexelsKey) return;
+    const query = stop.image_query || `${stop.name} ${city}`;
+    const imgUrl = await fetchPexelsImage(query, pexelsKey);
+    if (imgUrl) {
+      imgElement.style.backgroundImage = `url('${imgUrl}')`;
+      imgElement.classList.remove('itin-card-media-placeholder');
+    }
+  }
+
+  function renderDayStopsList(dayNum) {
+    listSide.innerHTML = '';
+    const activeDays = dayNum === 'all' ? days : days.filter(d => d.day === parseInt(dayNum));
+    
+    activeDays.forEach(d => {
+      if (dayNum === 'all') {
+        const dayHeader = document.createElement('div');
+        dayHeader.className = 'itin-day-header';
+        dayHeader.innerHTML = `
+          <span>Day ${d.day} — ${d.title}</span>
+          ${d.theme ? `<span class="itin-day-theme-pill">${d.theme}</span>` : ''}
+        `;
+        listSide.appendChild(dayHeader);
+      }
+      
+      d.stops.forEach((stop, index) => {
+        const card = document.createElement('div');
+        card.className = `itin-stop-card itin-stop-day-${d.day}`;
+        card.dataset.day = d.day;
+        card.dataset.index = index;
+        
+        card.innerHTML = `
+          <div class="itin-card-media itin-card-media-placeholder">
+            <div class="itin-card-number">${index + 1}</div>
+            ${stop.is_hidden_gem ? `<span class="itin-card-gem-badge">✨ Gem</span>` : ''}
+            <span class="itin-card-category-badge">${stop.category || 'Sight'}</span>
+            <button class="itin-card-wishlist-btn" title="Save Stop">❤️</button>
+          </div>
+          <div class="itin-card-content">
+            <div class="itin-card-top-row">
+              <div class="itin-card-name">${stop.name}</div>
+              ${stop.rating ? `
+                <div class="itin-card-rating">
+                  <span class="itin-card-rating-star">★</span>${stop.rating}
+                </div>
+              ` : ''}
+            </div>
+            <div class="itin-card-time-row">
+              <span>🕐 ${stop.time}</span>
+              <span class="itin-card-time-divider">•</span>
+              <span class="itin-card-budget">${stop.budget || 'Free'}</span>
+            </div>
+            <div class="itin-card-desc">${stop.description}</div>
+            
+            ${stop.highlights && stop.highlights.length > 0 ? `
+              <div class="itin-card-highlights">
+                ${stop.highlights.map(h => `<span class="itin-card-highlight-tag">${h}</span>`).join('')}
+              </div>
+            ` : ''}
+            
+            ${stop.tips ? `
+              <div class="itin-card-tip">
+                <span>💡</span>
+                <span>${stop.tips}</span>
+              </div>
+            ` : ''}
+            
+            <div class="itin-card-actions">
+              <button class="itin-card-btn view-maps">🚗 Directions</button>
+            </div>
+          </div>
+        `;
+        
+        const wishlistBtn = card.querySelector('.itin-card-wishlist-btn');
+        wishlistBtn.onclick = async (e) => {
+          e.stopPropagation();
+          if (wishlistBtn.classList.contains('saved')) return;
+          wishlistBtn.classList.add('saved');
+          wishlistBtn.innerHTML = '💖';
+          try {
+            await fetch(A+'/api/trips', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                title: `Saved Spot: ${stop.name} (${city})`,
+                content: `**${stop.name}**\nCategory: ${stop.category}\nTime: ${stop.time}\nBudget: ${stop.budget || 'Free'}\n\n${stop.description}\n\n💡 Tip: ${stop.tips || ''}`
+              })
+            });
+            if (typeof loadTrips === 'function') loadTrips();
+          } catch (err) {
+            console.error(err);
+          }
+        };
+        
+        card.querySelector('.view-maps').onclick = (e) => {
+          e.stopPropagation();
+          window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(stop.name + ', ' + city)}`, '_blank');
+        };
+        
+        card.onclick = () => {
+          container.querySelectorAll('.itin-stop-card').forEach(c => c.classList.remove('active-stop'));
+          card.classList.add('active-stop');
+          
+          if (stop.coords) {
+            map.panTo(stop.coords);
+            map.setZoom(15);
+            const m = currentMarkers.find(marker => marker.stopReference === stop);
+            if (m) google.maps.event.trigger(m, 'click');
+          }
+        };
+        
+        listSide.appendChild(card);
+        const mediaDiv = card.querySelector('.itin-card-media');
+        mediaDiv.classList.add('itin-card-media-loading');
+        loadCardImage(stop, mediaDiv, pexelsApiKey).finally(() => {
+          mediaDiv.classList.remove('itin-card-media-loading');
+        });
+        
+        if (index < d.stops.length - 1) {
+          const separator = document.createElement('div');
+          separator.className = 'itin-route-info';
+          separator.id = `route-divider-${d.day}-${index}`;
+          separator.innerHTML = `<span class="itin-route-icon">↓</span> Next stop`;
+          listSide.appendChild(separator);
+        }
+      });
+    });
+    
+    if (listSide.children.length === 0) {
+      listSide.innerHTML = `<div style="text-align: center; color: #888; padding: 20px;">No stops found.</div>`;
+    }
+  }
+
+  function updateMap(dayNum) {
+    currentMarkers.forEach(m => m.setMap(null));
+    currentMarkers = [];
+    currentDirections.forEach(d => d.setMap(null));
+    currentDirections = [];
+    
+    const bounds = new google.maps.LatLngBounds();
+    let hasCoords = false;
+    const activeDays = dayNum === 'all' ? days : days.filter(d => d.day === parseInt(dayNum));
+    
+    activeDays.forEach(d => {
+      const dayStops = d.stops.filter(s => s.coords);
+      
+      if (dayNum !== 'all' && dayStops.length >= 2) {
+        const directionsService = new google.maps.DirectionsService();
+        const directionsRenderer = new google.maps.DirectionsRenderer({
+          map: map,
+          suppressMarkers: true,
+          polylineOptions: {
+            strokeColor: '#d4a847',
+            strokeWeight: 4,
+            strokeOpacity: 0.8
+          }
+        });
+        currentDirections.push(directionsRenderer);
+        
+        const origin = dayStops[0].coords;
+        const destination = dayStops[dayStops.length - 1].coords;
+        const waypoints = dayStops.slice(1, -1).map(s => ({ location: s.coords, stopover: true }));
+        
+        directionsService.route({
+          origin,
+          destination,
+          waypoints,
+          travelMode: google.maps.TravelMode.DRIVING
+        }, (response, status) => {
+          if (status === 'OK') {
+            directionsRenderer.setDirections(response);
+            response.routes[0].legs.forEach((leg, i) => {
+              const divider = container.querySelector(`#route-divider-${d.day}-${i}`);
+              if (divider) {
+                divider.classList.add('has-route');
+                divider.innerHTML = `<span class="itin-route-icon">🚗</span> ${leg.distance.text} • ${leg.duration.text}`;
+              }
+            });
+          } else {
+            const flightPath = new google.maps.Polyline({
+              path: dayStops.map(s => s.coords),
+              geodesic: true,
+              strokeColor: '#7a9e68',
+              strokeOpacity: 0.6,
+              strokeWeight: 3,
+              map: map
+            });
+            currentDirections.push(flightPath);
+          }
+        });
+      } else if (dayNum === 'all' && dayStops.length >= 2) {
+        const colors = ['#d4a847', '#7a9e68', '#c4622d', '#3d5c2e', '#e8dcc8'];
+        const color = colors[(d.day - 1) % colors.length];
+        
+        const flightPath = new google.maps.Polyline({
+          path: dayStops.map(s => s.coords),
+          geodesic: true,
+          strokeColor: color,
+          strokeOpacity: 0.6,
+          strokeWeight: 3,
+          map: map
+        });
+        currentDirections.push(flightPath);
+      }
+      
+      d.stops.forEach((stop, index) => {
+        if (!stop.coords) return;
+        hasCoords = true;
+        bounds.extend(stop.coords);
+        
+        const colors = ['#d4a847', '#7a9e68', '#c4622d', '#b8922e', '#e8dcc8'];
+        const markerColor = dayNum === 'all' ? colors[(d.day - 1) % colors.length] : '#d4a847';
+        
+        const marker = new google.maps.Marker({
+          position: stop.coords,
+          map: map,
+          label: {
+            text: String(index + 1),
+            color: '#1a2e1a',
+            fontWeight: 'bold',
+            fontSize: '11px'
+          },
+          icon: {
+            path: google.maps.SymbolPath.CIRCLE,
+            scale: 12,
+            fillColor: markerColor,
+            fillOpacity: 1,
+            strokeColor: '#1a2e1a',
+            strokeWeight: 2
+          },
+          title: stop.name
+        });
+        
+        marker.stopReference = stop;
+        currentMarkers.push(marker);
+        
+        let cachedImgUrl = null;
+        const query = stop.image_query || `${stop.name} ${city}`;
+        fetchPexelsImage(query, pexelsApiKey).then(url => { cachedImgUrl = url; });
+        
+        marker.addListener('click', () => {
+          const content = `
+            <div class="itin-info-card">
+              ${cachedImgUrl ? `<img class="itin-info-card-img" src="${cachedImgUrl}" alt="${stop.name}" />` : ''}
+              <h4>${stop.name}</h4>
+              <div class="itin-info-meta">Day ${d.day} • Stop ${index + 1} • ${stop.time}</div>
+              ${stop.rating ? `
+                <div class="itin-info-rating">
+                  <span>★</span>${stop.rating}
+                </div>
+              ` : ''}
+              <p class="itin-info-desc">${stop.description}</p>
+              <div class="itin-info-actions">
+                <a class="itin-info-btn maps" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(stop.name + ', ' + city)}" target="_blank">Google Maps</a>
+                <button class="itin-info-btn save save-spot-btn">Save</button>
+              </div>
+            </div>
+          `;
+          infoWindow.setContent(content);
+          infoWindow.open(map, marker);
+          map.panTo(stop.coords);
+          
+          const domreadyListener = google.maps.event.addListener(infoWindow, 'domready', () => {
+            const saveBtn = document.querySelector('.save-spot-btn');
+            if (saveBtn) {
+              saveBtn.onclick = async () => {
+                if (saveBtn.classList.contains('saved')) return;
+                saveBtn.classList.add('saved');
+                saveBtn.style.background = '#e2ded5';
+                saveBtn.textContent = 'Saved ✓';
+                try {
+                  await fetch(A+'/api/trips', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                      title: `Saved Spot: ${stop.name} (${city})`,
+                      content: `**${stop.name}**\nCategory: ${stop.category}\nTime: ${stop.time}\nBudget: ${stop.budget || 'Free'}\n\n${stop.description}\n\n💡 Tip: ${stop.tips || ''}`
+                    })
+                  });
+                  if (typeof loadTrips === 'function') loadTrips();
+                } catch (err) {
+                  console.error(err);
+                }
+              };
+            }
+            google.maps.event.removeListener(domreadyListener);
+          });
+          
+          const card = container.querySelector(`.itin-stop-card[data-day="${d.day}"][data-index="${index}"]`);
+          if (card) {
+            container.querySelectorAll('.itin-stop-card').forEach(c => c.classList.remove('active-stop'));
+            card.classList.add('active-stop');
+            card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        });
+      });
+    });
+    
+    if (hasCoords) {
+      map.fitBounds(bounds);
+      const listener = google.maps.event.addListener(map, 'idle', () => {
+        if (map.getZoom() > 16) map.setZoom(16);
+        google.maps.event.removeListener(listener);
+      });
+    }
+  }
+
+  tabs.forEach(tab => {
+    tab.onclick = () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      const dayNum = tab.dataset.day;
+      renderDayStopsList(dayNum);
+      updateMap(dayNum);
+    };
+  });
+
+  // Fullscreen button action
+  const fullscreenBtn = container.querySelector('.fullscreen-btn');
+  if (fullscreenBtn) {
+    fullscreenBtn.onclick = () => {
+      const fsContainer = document.createElement('div');
+      fsContainer.className = 'itin-fullscreen on';
+      fsContainer.innerHTML = `
+        <div class="itin-fs-header">
+          <div class="itin-fs-title">${city} — Fullscreen Route</div>
+          <button class="itin-fs-close">✕</button>
+        </div>
+        <div class="itin-fs-map"></div>
+        <div class="itin-fs-tabs">
+          ${days.map(d => `
+            <button class="itin-tab" data-day="${d.day}">
+              Day ${d.day}
+              ${d.theme ? `<span class="itin-tab-theme">${d.theme}</span>` : ''}
+            </button>
+          `).join('')}
+          <button class="itin-tab" data-day="all">All Days</button>
+        </div>
+      `;
+      document.body.appendChild(fsContainer);
+      
+      const fsMapElement = fsContainer.querySelector('.itin-fs-map');
+      const fsMap = new google.maps.Map(fsMapElement, {
+        center: map.getCenter(),
+        zoom: map.getZoom(),
+        styles: mapStyle,
+        mapTypeControl: false,
+        streetViewControl: false,
+        fullscreenControl: false
+      });
+      
+      let fsMarkers = [];
+      let fsDirections = [];
+      const fsInfoWindow = new google.maps.InfoWindow();
+      
+      function updateFsMap(dayNum) {
+        fsMarkers.forEach(m => m.setMap(null));
+        fsMarkers = [];
+        fsDirections.forEach(d => d.setMap(null));
+        fsDirections = [];
+        
+        const bounds = new google.maps.LatLngBounds();
+        let hasCoords = false;
+        const activeDays = dayNum === 'all' ? days : days.filter(d => d.day === parseInt(dayNum));
+        
+        activeDays.forEach(d => {
+          const dayStops = d.stops.filter(s => s.coords);
+          
+          if (dayNum !== 'all' && dayStops.length >= 2) {
+            const directionsService = new google.maps.DirectionsService();
+            const directionsRenderer = new google.maps.DirectionsRenderer({
+              map: fsMap,
+              suppressMarkers: true,
+              polylineOptions: {
+                strokeColor: '#d4a847',
+                strokeWeight: 5,
+                strokeOpacity: 0.85
+              }
+            });
+            fsDirections.push(directionsRenderer);
+            
+            const origin = dayStops[0].coords;
+            const destination = dayStops[dayStops.length - 1].coords;
+            const waypoints = dayStops.slice(1, -1).map(s => ({ location: s.coords, stopover: true }));
+            
+            directionsService.route({
+              origin,
+              destination,
+              waypoints,
+              travelMode: google.maps.TravelMode.DRIVING
+            }, (response, status) => {
+              if (status === 'OK') {
+                directionsRenderer.setDirections(response);
+              } else {
+                const flightPath = new google.maps.Polyline({
+                  path: dayStops.map(s => s.coords),
+                  geodesic: true,
+                  strokeColor: '#7a9e68',
+                  strokeOpacity: 0.7,
+                  strokeWeight: 4,
+                  map: fsMap
+                });
+                fsDirections.push(flightPath);
+              }
+            });
+          } else if (dayNum === 'all' && dayStops.length >= 2) {
+            const colors = ['#d4a847', '#7a9e68', '#c4622d', '#3d5c2e', '#e8dcc8'];
+            const color = colors[(d.day - 1) % colors.length];
+            
+            const flightPath = new google.maps.Polyline({
+              path: dayStops.map(s => s.coords),
+              geodesic: true,
+              strokeColor: color,
+              strokeOpacity: 0.7,
+              strokeWeight: 4,
+              map: fsMap
+            });
+            fsDirections.push(flightPath);
+          }
+          
+          d.stops.forEach((stop, index) => {
+            if (!stop.coords) return;
+            hasCoords = true;
+            bounds.extend(stop.coords);
+            
+            const colors = ['#d4a847', '#7a9e68', '#c4622d', '#b8922e', '#e8dcc8'];
+            const markerColor = dayNum === 'all' ? colors[(d.day - 1) % colors.length] : '#d4a847';
+            
+            const marker = new google.maps.Marker({
+              position: stop.coords,
+              map: fsMap,
+              label: {
+                text: String(index + 1),
+                color: '#1a2e1a',
+                fontWeight: 'bold',
+                fontSize: '11px'
+              },
+              icon: {
+                path: google.maps.SymbolPath.CIRCLE,
+                scale: 13,
+                fillColor: markerColor,
+                fillOpacity: 1,
+                strokeColor: '#1a2e1a',
+                strokeWeight: 2
+              },
+              title: stop.name
+            });
+            fsMarkers.push(marker);
+            
+            let cachedImgUrl = null;
+            const query = stop.image_query || `${stop.name} ${city}`;
+            fetchPexelsImage(query, pexelsApiKey).then(url => { cachedImgUrl = url; });
+            
+            marker.addListener('click', () => {
+              const content = `
+                <div class="itin-info-card">
+                  ${cachedImgUrl ? `<img class="itin-info-card-img" src="${cachedImgUrl}" alt="${stop.name}" />` : ''}
+                  <h4>${stop.name}</h4>
+                  <div class="itin-info-meta">Day ${d.day} • Stop ${index + 1} • ${stop.time}</div>
+                  ${stop.rating ? `
+                    <div class="itin-info-rating">
+                      <span>★</span>${stop.rating}
+                    </div>
+                  ` : ''}
+                  <p class="itin-info-desc">${stop.description}</p>
+                  <div class="itin-info-actions">
+                    <a class="itin-info-btn maps" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(stop.name + ', ' + city)}" target="_blank">Google Maps</a>
+                    <button class="itin-info-btn save save-spot-btn">Save</button>
+                  </div>
+                </div>
+              `;
+              fsInfoWindow.setContent(content);
+              fsInfoWindow.open(fsMap, marker);
+              fsMap.panTo(stop.coords);
+              
+              const fsDomreadyListener = google.maps.event.addListener(fsInfoWindow, 'domready', () => {
+                const saveBtn = document.querySelector('.save-spot-btn');
+                if (saveBtn) {
+                  saveBtn.onclick = async () => {
+                    if (saveBtn.classList.contains('saved')) return;
+                    saveBtn.classList.add('saved');
+                    saveBtn.style.background = '#e2ded5';
+                    saveBtn.textContent = 'Saved ✓';
+                    try {
+                      await fetch(A+'/api/trips', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                          title: `Saved Spot: ${stop.name} (${city})`,
+                          content: `**${stop.name}**\nCategory: ${stop.category}\nTime: ${stop.time}\nBudget: ${stop.budget || 'Free'}\n\n${stop.description}\n\n💡 Tip: ${stop.tips || ''}`
+                        })
+                      });
+                      if (typeof loadTrips === 'function') loadTrips();
+                    } catch (err) {
+                      console.error(err);
+                    }
+                  };
+                }
+                google.maps.event.removeListener(fsDomreadyListener);
+              });
+            });
+          });
+        });
+        
+        if (hasCoords) {
+          fsMap.fitBounds(bounds);
+          const listener = google.maps.event.addListener(fsMap, 'idle', () => {
+            if (fsMap.getZoom() > 16) fsMap.setZoom(16);
+            google.maps.event.removeListener(listener);
+          });
+        }
+      }
+      
+      const fsTabs = fsContainer.querySelectorAll('.itin-tab');
+      fsTabs.forEach(tab => {
+        tab.onclick = () => {
+          fsTabs.forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          const dayNum = tab.dataset.day;
+          updateFsMap(dayNum);
+        };
+      });
+      
+      const currentActiveTab = container.querySelector('.itin-tab.active');
+      const currentDay = currentActiveTab ? currentActiveTab.dataset.day : '1';
+      const fsActiveTab = fsContainer.querySelector(`.itin-tab[data-day="${currentDay}"]`);
+      if (fsActiveTab) fsActiveTab.click();
+      
+      fsContainer.querySelector('.itin-fs-close').onclick = () => {
+        fsContainer.classList.remove('on');
+        fsContainer.remove();
+      };
+    };
+  }
+
+  // Save Trip action
+  const saveTripBtn = container.querySelector('.save-trip-btn');
+  if (saveTripBtn) {
+    saveTripBtn.onclick = async () => {
+      if (saveTripBtn.classList.contains('success')) return;
+      saveTripBtn.classList.add('success');
+      saveTripBtn.innerHTML = '✅ Saved';
+      
+      let content = `### Detailed Itinerary for ${city}\n\n`;
+      days.forEach(d => {
+        content += `#### Day ${d.day} - ${d.title}\n`;
+        if (d.theme) content += `*Theme: ${d.theme}*\n\n`;
+        d.stops.forEach((stop, i) => {
+          content += `${i+1}. **${stop.name}** (${stop.time}) - ${stop.category}\n`;
+          content += `   ${stop.description}\n`;
+          if (stop.tips) content += `   *Tip: ${stop.tips}*\n`;
+          content += `\n`;
+        });
+        content += `\n`;
+      });
+      
+      try {
+        await fetch(A+'/api/trips', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title: `${city} ${duration}-Day Itinerary`,
+            content: content
+          })
+        });
+        if (typeof loadTrips === 'function') loadTrips();
+      } catch (err) {
+        console.error("Save trip error", err);
+      }
+    };
+  }
+
+  // Export PDF action
+  const exportPdfBtn = container.querySelector('.export-pdf-btn');
+  if (exportPdfBtn) {
+    exportPdfBtn.onclick = () => {
+      let markdown = `# CultureQuest Itinerary: ${city}\n\n`;
+      markdown += `*Duration: ${duration} Days*\n\n`;
+      days.forEach(d => {
+        markdown += `## Day ${d.day} - ${d.title}\n`;
+        if (d.theme) markdown += `*Theme: ${d.theme}*\n\n`;
+        d.stops.forEach((stop, i) => {
+          markdown += `### ${i+1}. ${stop.name} (${stop.time})\n`;
+          markdown += `* **Category:** ${stop.category}\n`;
+          markdown += `* **Budget:** ${stop.budget || 'Free'}\n`;
+          if (stop.rating) markdown += `* **Rating:** ⭐ ${stop.rating}\n`;
+          markdown += `\n${stop.description}\n\n`;
+          if (stop.highlights && stop.highlights.length > 0) {
+            markdown += `**Highlights:**\n`;
+            stop.highlights.forEach(h => { markdown += `* ${h}\n`; });
+            markdown += `\n`;
+          }
+          if (stop.tips) markdown += `*💡 Tip: ${stop.tips}*\n\n`;
+          markdown += `---\n\n`;
+        });
+      });
+      
+      window.parent.postMessage({
+        type: 'download_pdf',
+        title: `${city}_Itinerary`,
+        content: markdown
+      }, '*');
+    };
+  }
+  
+  const day1Tab = container.querySelector('.itin-tab[data-day="1"]');
+  if (day1Tab) day1Tab.click();
+  else {
+    const allTab = container.querySelector('.itin-tab[data-day="all"]');
+    if (allTab) allTab.click();
+  }
+}
+</script>
+
+<!-- Hamburger backdrop + side drawer -->
+<div class="hb-backdrop" id="hb-backdrop" onclick="toggleHamburger()"></div>
+<aside class="hb-drawer" id="hb-drawer" aria-hidden="true">
+  <div class="hb-head">
+    <div class="hb-head-logo">🌿</div>
+    <div>
+      <div class="hb-head-title" id="hb-head-title">CultureQuest</div>
+      <div class="hb-head-sub">Your AI travel companion</div>
+    </div>
+    <button class="hb-close" onclick="toggleHamburger()" aria-label="Close menu">✕</button>
+  </div>
+  <div class="hb-body">
+
+    <div class="hb-section">
+      <span class="hb-section-lbl">Navigate</span>
+    </div>
+    <button class="hb-item active" data-tab="chat" onclick="hbGo('chat',this)">
+      <span class="hb-item-ico">💬</span>
+      <span class="hb-item-text">Plan Trip<span class="hb-item-sub">Chat with the AI</span></span>
+    </button>
+    <button class="hb-item" data-tab="compare" onclick="hbGo('compare',this)">
+      <span class="hb-item-ico">⚖️</span>
+      <span class="hb-item-text">Compare<span class="hb-item-sub">Two destinations side by side</span></span>
+    </button>
+    <button class="hb-item" data-tab="trips" onclick="hbGo('trips',this)">
+      <span class="hb-item-ico">🔖</span>
+      <span class="hb-item-text">Saved Trips<span class="hb-item-sub">Your bookmarks</span></span>
+    </button>
+    <button class="hb-item" data-tab="sub" onclick="hbGo('sub',this)">
+      <span class="hb-item-ico">➕</span>
+      <span class="hb-item-text">Add a Hidden Gem<span class="hb-item-sub">Share a local spot</span></span>
+    </button>
+
+    <div class="hb-divider"></div>
+
+    <a class="hb-item" href="/collab" target="_blank" rel="noopener">
+      <span class="hb-item-ico">👥</span>
+      <span class="hb-item-text">Group Planner<span class="hb-item-sub">Plan with friends</span></span>
+    </a>
+    <a class="hb-item" href="/expenses" target="_blank" rel="noopener">
+      <span class="hb-item-ico">💰</span>
+      <span class="hb-item-text">Expense Splitter<span class="hb-item-sub">Track trip costs</span></span>
+    </a>
+    <a class="hb-item" href="http://localhost:3000/home" target="_top">
+      <span class="hb-item-ico">🏠</span>
+      <span class="hb-item-text">Back to Main Site<span class="hb-item-sub">TripQuest home</span></span>
+    </a>
+
+    <div class="hb-divider"></div>
+
+    <div class="hb-section"><span class="hb-section-lbl">Quick Actions</span></div>
+    <button class="hb-item" onclick="surpriseMe();toggleHamburger()">
+      <span class="hb-item-ico">🎲</span>
+      <span class="hb-item-text">Surprise Me<span class="hb-item-sub">Random destination idea</span></span>
+    </button>
+    <button class="hb-item" onclick="downloadAllChatPdf();toggleHamburger()">
+      <span class="hb-item-ico">📄</span>
+      <span class="hb-item-text">Download PDF Itinerary<span class="hb-item-sub">Save full chat transcript</span></span>
+    </button>
+    <button class="hb-item" onclick="newChat();toggleHamburger()">
+      <span class="hb-item-ico">✏️</span>
+      <span class="hb-item-text">New Chat<span class="hb-item-sub">Start fresh conversation</span></span>
+    </button>
+
+    <div class="hb-divider"></div>
+
+    <div class="hb-section"><span class="hb-section-lbl">Preferences</span></div>
+    <div class="hb-mini">
+      <span class="lbl">🌐 Language</span>
+      <select id="hb-lang" onchange="setLang(this.value);syncLang(this.value)">
+        <option value="English">English</option>
+        <option value="Hindi">हिंदी (Hindi)</option>
+        <option value="Punjabi">ਪੰਜਾਬੀ (Punjabi)</option>
+        <option value="Bengali">বাংলা (Bengali)</option>
+        <option value="Tamil">தமிழ் (Tamil)</option>
+        <option value="Telugu">తెలుగు (Telugu)</option>
+        <option value="Marathi">मराठी (Marathi)</option>
+        <option value="Gujarati">ગુજરાતી (Gujarati)</option>
+        <option value="Kannada">ಕನ್ನಡ (Kannada)</option>
+        <option value="French">Français</option>
+        <option value="Spanish">Español</option>
+        <option value="German">Deutsch</option>
+        <option value="Arabic">العربية</option>
+        <option value="Japanese">日本語</option>
+      </select>
+    </div>
+
+    <div class="hb-mini">
+      <span class="lbl">🌤️ Live Weather</span>
+      <div class="hb-mini-row">
+        <input id="hb-weather-city" placeholder="City..." onkeydown="if(event.key==='Enter')hbWeather()"/>
+        <button onclick="hbWeather()">Go</button>
+      </div>
+      <div class="hb-mini-out" id="hb-weather-out"></div>
+    </div>
+
+    <div class="hb-mini">
+      <span class="lbl">🚗 Distance</span>
+      <div class="hb-mini-row" style="margin-bottom:6px">
+        <input id="hb-from" placeholder="From..."/>
+      </div>
+      <div class="hb-mini-row">
+        <input id="hb-to" placeholder="To..." onkeydown="if(event.key==='Enter')hbDistance()"/>
+        <button onclick="hbDistance()">Go</button>
+      </div>
+      <div class="hb-mini-out" id="hb-distance-out"></div>
+    </div>
+
+    <div class="hb-divider"></div>
+
+    <div class="hb-section"><span class="hb-section-lbl">💬 Recent Chats</span></div>
+    <div class="hb-hist" id="hb-hist">
+      <div class="hb-hist-empty">No past chats yet</div>
+    </div>
+
+  </div>
+</aside>
+
+<!-- Mobile drawer backdrop -->
+<div class="mob-backdrop" id="mob-backdrop" onclick="toggleMobDrawer()"></div>
+
+<!-- Mobile settings drawer -->
+<div class="mob-drawer" id="mob-drawer">
+  <div class="lbl">💬 Recent Chats</div>
+  <div class="mob-hist-list" id="mob-hist-list">
+    <div class="mob-hist-empty">No past chats yet</div>
+  </div>
+  <div class="lbl">🌐 Language</div>
+  <div class="lang-w">
+    <select class="lang-sel" onchange="setLang(this.value);document.getElementById('lang-sel').value=this.value">
+      <option value="English">English</option>
+      <option value="Hindi">हिंदी (Hindi)</option>
+      <option value="Punjabi">ਪੰਜਾਬੀ (Punjabi)</option>
+      <option value="Bengali">বাংলা (Bengali)</option>
+      <option value="Tamil">தமிழ் (Tamil)</option>
+      <option value="Telugu">తెలుగు (Telugu)</option>
+      <option value="Marathi">मराठी (Marathi)</option>
+      <option value="French">Français</option>
+      <option value="Spanish">Español</option>
+    </select>
+  </div>
+  <div class="lbl">🌤️ Live Weather</div>
+  <div class="ww">
+    <div class="ws">
+      <input id="mob-w-city" placeholder="City name..." onkeydown="if(event.key==='Enter')fetchW()"/>
+      <button onclick="document.getElementById('w-city').value=document.getElementById('mob-w-city').value;fetchW()">Go</button>
+    </div>
+    <div class="w-res" id="mob-w-res" style="margin-top:8px;color:rgba(255,255,255,.7);font-size:.78rem"></div>
+  </div>
+  <div class="lbl">🚀 Quick Actions</div>
+  <div class="action-row">
+    <button class="act-btn" onclick="surpriseMe();toggleMobDrawer()">🎲 Surprise</button>
+    <button class="act-btn" onclick="mobSwitch('compare',document.querySelectorAll('.mob-bar-btn')[1]);toggleMobDrawer()">⚖️ Compare</button>
+  </div>
+</div>
+
+
+<script>
+function toggleMobDrawer(){
+  const d = document.getElementById('mob-drawer');
+  const bg = document.getElementById('mob-backdrop');
+  const willOpen = !d.classList.contains('open');
+  d.classList.toggle('open', willOpen);
+  if (bg) bg.classList.toggle('on', willOpen);
+  if (willOpen) syncMobHistory();
+}
+
+function mobSwitch(tab, btn){
+  const map = { chat:'chat', compare:'compare', saved:'trips', sub:'sub' };
+  const target = map[tab] || tab;
+  const tabEl = Array.from(document.querySelectorAll('.tab'))
+    .find(t => (t.getAttribute('onclick')||'').indexOf("'"+target+"'") !== -1);
+  if (tabEl) switchTab(target, tabEl);
+  document.querySelectorAll('.mob-bar-btn').forEach(b=>b.classList.remove('on'));
+  if (btn) btn.classList.add('on');
+  const bg = document.getElementById('mob-backdrop');
+  const d  = document.getElementById('mob-drawer');
+  if (bg) bg.classList.remove('on');
+  if (d)  d.classList.remove('open');
+}
+
+/* Mirror chat-history sidebar items into the mobile drawer */
+function syncMobHistory(){
+  const src = document.getElementById('hist-list');
+  const dst = document.getElementById('mob-hist-list');
+  if (!src || !dst) return;
+  const items = src.querySelectorAll('.hist-item');
+  if (!items.length){
+    dst.innerHTML = '<div class="mob-hist-empty">No past chats yet</div>';
+    return;
+  }
+  dst.innerHTML = '';
+  items.forEach(it => {
+    const title = (it.querySelector('.hi-title')||{}).textContent || 'Chat';
+    const el = document.createElement('div');
+    el.className = 'mob-hist-item';
+    el.textContent = title;
+    el.onclick = () => { it.click(); toggleMobDrawer(); };
+    dst.appendChild(el);
+  });
+}
+
+/* Close drawer on resize back to desktop */
+window.addEventListener('resize', () => {
+  if (window.innerWidth > 768){
+    const d = document.getElementById('mob-drawer');
+    const bg = document.getElementById('mob-backdrop');
+    if (d) d.classList.remove('open');
+    if (bg) bg.classList.remove('on');
+  }
+});
+
+/* Close drawer on Esc */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape'){
+    const d = document.getElementById('mob-drawer');
+    if (d && d.classList.contains('open')) toggleMobDrawer();
+    const hb = document.getElementById('hb-drawer');
+    if (hb && hb.classList.contains('on')) toggleHamburger();
+  }
+});
+
+/* ============================================================
+   UNIFIED HAMBURGER MENU LOGIC
+   ============================================================ */
+function toggleHamburger(){
+  const d  = document.getElementById('hb-drawer');
+  const bg = document.getElementById('hb-backdrop');
+  const btn= document.getElementById('hb-btn');
+  if (!d) return;
+  const willOpen = !d.classList.contains('on');
+  d.classList.toggle('on', willOpen);
+  bg.classList.toggle('on', willOpen);
+  btn.classList.toggle('on', willOpen);
+  d.setAttribute('aria-hidden', String(!willOpen));
+  if (willOpen) hbSyncHistory();
+}
+
+function hbGo(tab, el){
+  const map = { chat:'chat', compare:'compare', trips:'trips', sub:'sub' };
+  const target = map[tab] || tab;
+  const tabEl = Array.from(document.querySelectorAll('.tab'))
+    .find(t => (t.getAttribute('onclick')||'').indexOf("'"+target+"'") !== -1);
+  if (tabEl) switchTab(target, tabEl);
+
+  document.querySelectorAll('.hb-item[data-tab]').forEach(i=>i.classList.remove('active'));
+  if (el) el.classList.add('active');
+
+  // Sync mobile bottom bar
+  const bottomMap = { chat:2, trips:3 };
+  const bIdx = bottomMap[target];
+  document.querySelectorAll('.mob-bar-btn').forEach(b=>b.classList.remove('on'));
+  if (bIdx !== undefined){
+    const bb = document.querySelectorAll('.mob-bar-btn')[bIdx];
+    if (bb) bb.classList.add('on');
+  }
+  toggleHamburger();
+}
+
+function hbSyncHistory(){
+  const src = document.getElementById('hist-list');
+  const dst = document.getElementById('hb-hist');
+  if (!src || !dst) return;
+  const items = src.querySelectorAll('.hist-item');
+  if (!items.length){
+    dst.innerHTML = '<div class="hb-hist-empty">No past chats yet</div>';
+    return;
+  }
+  dst.innerHTML = '';
+  items.forEach(it => {
+    const title = (it.querySelector('.hi-title')||{}).textContent || 'Chat';
+    const el = document.createElement('div');
+    el.className = 'hb-hist-item';
+    el.textContent = title;
+    el.onclick = () => { it.click(); toggleHamburger(); };
+    dst.appendChild(el);
+  });
+}
+
+function syncLang(v){
+  const sels = ['lang-sel'].map(id=>document.getElementById(id)).filter(Boolean);
+  sels.forEach(s => { if (s.value !== v) s.value = v; });
+}
+
+async function hbWeather(){
+  const city = (document.getElementById('hb-weather-city').value||'').trim();
+  const out  = document.getElementById('hb-weather-out');
+  if (!city){ out.textContent = 'Enter a city'; return; }
+  out.textContent = 'Loading...';
+  document.getElementById('w-city').value = city;
+  try{
+    if (typeof fetchW === 'function') fetchW();
+    setTimeout(() => {
+      const main = document.getElementById('w-res');
+      if (main && main.style.display !== 'none'){
+        const temp = (document.getElementById('w-temp')||{}).textContent || '';
+        const cond = (document.getElementById('w-cond')||{}).textContent || '';
+        const nm   = (document.getElementById('w-name')||{}).textContent || city;
+        out.textContent = nm + ' · ' + temp + ' · ' + cond;
+      } else {
+        out.textContent = 'No result for "' + city + '"';
+      }
+    }, 1100);
+  }catch(e){ out.textContent = 'Could not load weather'; }
+}
+
+async function hbDistance(){
+  const f = (document.getElementById('hb-from').value||'').trim();
+  const t = (document.getElementById('hb-to').value||'').trim();
+  const out = document.getElementById('hb-distance-out');
+  if (!f || !t){ out.textContent = 'Enter both cities'; return; }
+  out.textContent = 'Loading...';
+  document.getElementById('d-from').value = f;
+  document.getElementById('d-to').value   = t;
+  try{
+    if (typeof fetchD === 'function') fetchD();
+    setTimeout(() => {
+      const km   = (document.getElementById('d-km')||{}).textContent || '';
+      const time = (document.getElementById('d-time')||{}).textContent || '';
+      if (km){ out.textContent = km + (time ? ' · ' + time : ''); }
+      else   { out.textContent = 'Could not calculate'; }
+    }, 1100);
+  }catch(e){ out.textContent = 'Could not calculate'; }
+}
+
+/* Keep hamburger Plan-Trip highlight in sync when tabs change elsewhere */
+document.addEventListener('click', e => {
+  const tabBtn = e.target.closest('.tab, .mob-bar-btn');
+  if (!tabBtn) return;
+  setTimeout(() => {
+    const activePanel = document.querySelector('.panel.on');
+    if (!activePanel) return;
+    const id = activePanel.id.replace('-panel','');
+    document.querySelectorAll('.hb-item[data-tab]').forEach(i=>{
+      i.classList.toggle('active', i.dataset.tab === id);
+    });
+  }, 10);
+});
+</script>
+</body>
+</html>

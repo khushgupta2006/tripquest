@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Explore India — Discover Every State & Territory</title>
+    <meta name="description"
+        content="Your complete travel guide to India. Explore destinations across every state and union territory — adventure, culture, nature, food, and hidden gems." />
+    <meta name="keywords" content="India travel, explore India, Indian states, travel guide, destinations, tourism" />
+    <script>
+      /* Apply saved/system theme before first paint */
+      (function () {
+        try {
+          var saved = localStorage.getItem('tq-theme');
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = saved || (prefersDark ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="/stylesheet/global.css" />
+    <style>
+        /* ── DARK MODE OVERRIDES for explore.ejs ── */
+        [data-theme="dark"] body {
+            background: #0f0e0c;
+            color: #e8e4dc;
+        }
+        [data-theme="dark"] nav,
+        [data-theme="dark"] .nav-brand { color: #e8e4dc; }
+        [data-theme="dark"] nav.scrolled { background: rgba(15, 14, 12, 0.97); }
+        [data-theme="dark"] .hero-overlay { background: linear-gradient(180deg, rgba(10, 8, 6, .92) 0%, rgba(10, 8, 6, .7) 50%, rgba(10, 8, 6, .95) 100%); }
+        [data-theme="dark"] .hero-h1 { color: #fdfaf5; }
+        [data-theme="dark"] .hero-desc { color: rgba(255, 255, 255, .35); }
+        [data-theme="dark"] .hero-stat strong { color: #fdfaf5; }
+        [data-theme="dark"] .search-container { background: #1a1714; border-color: rgba(255,255,255,0.1); }
+        [data-theme="dark"] #searchInput { color: #e8e4dc; }
+        [data-theme="dark"] #searchInput::placeholder { color: rgba(255,255,255,0.3); }
+        [data-theme="dark"] .search-icon { color: #8a8577; }
+        [data-theme="dark"] .search-btn { background: #c49a3c; }
+        [data-theme="dark"] .section-title { color: #fdfaf5; }
+        [data-theme="dark"] .section-title em { color: #ddb95a; }
+        [data-theme="dark"] .state-card { background: #1a1714; }
+        [data-theme="dark"] .state-card-name { color: #fdfaf5; }
+        [data-theme="dark"] .state-card-tagline { color: rgba(255,255,255,.4); }
+        [data-theme="dark"] .cat-pill { background: #1a1714; border-color: rgba(255,255,255,0.1); color: #e8e4dc; }
+        [data-theme="dark"] .trending-chip { background: #1a1714; border-color: rgba(255,255,255,0.1); color: #e8e4dc; }
+        [data-theme="dark"] .footer { background: #060402; }
+        [data-theme="dark"] .footer-logo { color: #fdfaf5; }
+        [data-theme="dark"] .footer-copy { color: rgba(255,255,255,0.2); }
+        [data-theme="dark"] footer a { color: rgba(255,255,255,0.4); }
+        [data-theme="dark"] footer a:hover { color: #ddb95a; }
+        [data-theme="dark"] .nav-link { color: rgba(255,255,255,0.5); }
+        [data-theme="dark"] .nav-link:hover { color: #ddb95a; }
+        [data-theme="dark"] .nav-back { border-color: rgba(255,255,255,0.1); color: rgba(255,255,255,0.5); background: transparent; }
+        [data-theme="dark"] .nav-cta { background: #c49a3c; }
+        
+        *, *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --ink: #0a0806;
+            --ink-2: #1a1714;
+            --ink-3: #6b6258;
+            --fog: #f7f3ed;
+            --fog-2: #ede8df;
+            --fog-3: #dbd4c8;
+            --gold: #c49a3c;
+            --gold-light: #ddb95a;
+            --gold-pale: #f5ecd6;
+            --gold-glow: rgba(196, 154, 60, .18);
+            --ut-accent: #4a7d9c;
+            --ut-light: #89b8cf;
+            --ut-pale: #dceef6;
+            --white: #fefbf6;
+            --cream: #faf6ef;
+            --serif: 'Playfair Display', Georgia, serif;
+            --display: 'DM Serif Display', Georgia, serif;
+            --sans: 'DM Sans', system-ui, sans-serif;
+            --ease: cubic-bezier(.4, 0, .2, 1);
+            --spring: cubic-bezier(.34, 1.56, .64, 1);
+            --shadow: 0 2px 24px rgba(10, 8, 6, .07);
+            --shadow-lg: 0 16px 64px rgba(10, 8, 6, .18);
+            --shadow-card: 0 4px 32px rgba(10, 8, 6, .12);
+            --r: 18px;
+            --nav-h: 72px;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--sans);
+            background: var(--white);
+            color: var(--ink);
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+#loader {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: var(--ink);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            transition: opacity .6s var(--ease), visibility .6s;
+        }
+
+        #loader.out {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .loader-chakra {
+            width: 40px;
+            height: 40px;
+            border: 1.5px solid rgba(196, 154, 60, .25);
+            border-top-color: var(--gold-light);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loader-text {
+            font-family: var(--serif);
+            font-size: 24px;
+            color: var(--white);
+            letter-spacing: 3px;
+        }
+
+        .loader-text span {
+            color: var(--gold-light);
+        }
+
+        .loader-bar {
+            width: 160px;
+            height: 1px;
+            background: rgba(255, 255, 255, .08);
+            overflow: hidden;
+            border-radius: 1px;
+        }
+
+        .loader-bar-fill {
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, var(--gold), var(--gold-light));
+            animation: fill 1.5s var(--ease) forwards;
+        }
+
+        @keyframes fill {
+            to {
+                width: 100%;
+            }
+        }
+
+nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 300;
+            height: var(--nav-h);
+            padding: 0 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: background .4s var(--ease), box-shadow .4s var(--ease);
+        }
+
+        nav.scrolled {
+            background: rgba(254, 251, 246, .97);
+            backdrop-filter: blur(20px) saturate(180%);
+            box-shadow: 0 1px 0 rgba(10, 8, 6, .08);
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .nav-brand {
+            font-family: var(--serif);
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--white);
+            text-decoration: none;
+            transition: color .3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-brand-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--gold), var(--gold-light));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+        }
+
+        nav.scrolled .nav-brand {
+            color: var(--ink);
+        }
+
+        .nav-brand em {
+            font-style: normal;
+            color: var(--gold-light);
+        }
+
+        nav.scrolled .nav-brand em {
+            color: var(--gold);
+        }
+
+        .nav-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 18px;
+            border-radius: 40px;
+            border: 1px solid rgba(255, 255, 255, .18);
+            background: rgba(255, 255, 255, .06);
+            color: rgba(255, 255, 255, .7);
+            font-size: 13px;
+            text-decoration: none;
+            transition: all .3s var(--ease);
+            backdrop-filter: blur(8px);
+        }
+
+        .nav-back:hover {
+            border-color: var(--gold);
+            color: var(--gold-light);
+            background: rgba(196, 154, 60, .1);
+            transform: translateX(-3px);
+        }
+
+        .nav-back svg {
+            width: 14px;
+            height: 14px;
+            transition: transform .3s var(--ease);
+        }
+
+        .nav-back:hover svg {
+            transform: translateX(-3px);
+        }
+
+        nav.scrolled .nav-back {
+            border-color: var(--fog-3);
+            color: var(--ink-3);
+            background: transparent;
+        }
+
+        nav.scrolled .nav-back:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        .nav-center {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-link {
+            font-size: 13px;
+            color: rgba(255, 255, 255, .5);
+            text-decoration: none;
+            padding: 6px 14px;
+            border-radius: 20px;
+            transition: all .25s;
+        }
+
+        nav.scrolled .nav-link {
+            color: var(--ink-3);
+        }
+
+        .nav-link:hover {
+            color: var(--gold-light);
+            background: rgba(196, 154, 60, .08);
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-cta {
+            padding: 9px 24px;
+            border-radius: 40px;
+            background: var(--gold);
+            color: var(--white);
+            font-size: 13px;
+            font-weight: 500;
+            border: none;
+            text-decoration: none;
+            font-family: var(--sans);
+            transition: all .3s var(--spring);
+            box-shadow: 0 4px 16px rgba(196, 154, 60, .3);
+        }
+
+        .nav-cta:hover {
+            background: var(--gold-light);
+            transform: translateY(-1px);
+        }
+
+        @media (max-width: 768px) {
+            nav {
+                padding: 0 20px;
+            }
+
+            .nav-center {
+                display: none;
+            }
+
+            #exploreMenuBtn {
+                display: flex !important;
+            }
+        }
+
+        @media (min-width: 769px) {
+            #exploreMobileMenu { display: none !important; }
+        }
+
+.hero {
+            position: relative;
+            min-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            text-align: center;
+            padding: calc(var(--nav-h) + 40px) 24px 60px;
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background: url('https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=1600&q=80') center/cover no-repeat;
+            transform: scale(1.05);
+            transition: transform 12s ease;
+        }
+
+        .hero.loaded .hero-bg {
+            transform: scale(1);
+        }
+
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(10, 8, 6, .85) 0%, rgba(10, 8, 6, .6) 50%, rgba(10, 8, 6, .9) 100%);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 5;
+            max-width: 780px;
+        }
+
+        .hero-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 10px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--gold-light);
+            margin-bottom: 24px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeUp .8s var(--ease) .3s forwards;
+        }
+
+        .hero-eyebrow-line {
+            width: 32px;
+            height: 1px;
+            background: var(--gold);
+        }
+
+        .hero-h1 {
+            font-family: var(--serif);
+            font-size: clamp(42px, 7vw, 88px);
+            font-weight: 400;
+            line-height: .92;
+            color: var(--white);
+            margin-bottom: 20px;
+            opacity: 0;
+            transform: translateY(24px);
+            animation: fadeUp .9s var(--ease) .5s forwards;
+        }
+
+        .hero-h1 em {
+            font-style: italic;
+            color: var(--gold-light);
+        }
+
+        .hero-desc {
+            font-size: 16px;
+            font-weight: 300;
+            line-height: 1.8;
+            color: rgba(255, 255, 255, .45);
+            max-width: 520px;
+            margin: 0 auto 36px;
+            opacity: 0;
+            transform: translateY(16px);
+            animation: fadeUp .8s var(--ease) .7s forwards;
+        }
+
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 48px;
+            opacity: 0;
+            transform: translateY(16px);
+            animation: fadeUp .8s var(--ease) .9s forwards;
+        }
+
+        .hero-stat {
+            position: relative;
+        }
+
+        .hero-stat+.hero-stat::before {
+            content: '';
+            position: absolute;
+            left: -24px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 1px;
+            height: 28px;
+            background: rgba(255, 255, 255, .12);
+        }
+
+        .hero-stat strong {
+            display: block;
+            font-family: var(--serif);
+            font-size: 32px;
+            color: var(--white);
+            font-weight: 400;
+        }
+
+        .hero-stat span {
+            font-size: 10px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, .3);
+            margin-top: 4px;
+            display: block;
+        }
+
+        @keyframes fadeUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+.search-section {
+            position: relative;
+            z-index: 10;
+            margin-top: -44px;
+            padding: 0 56px;
+        }
+
+        .search-container {
+            max-width: 720px;
+            margin: 0 auto;
+            background: var(--white);
+            border-radius: 60px;
+            padding: 6px;
+            box-shadow: 0 20px 60px rgba(10, 8, 6, .18), 0 0 0 1px rgba(10, 8, 6, .04);
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+
+        .search-icon {
+            font-size: 18px;
+            padding: 0 16px 0 22px;
+            color: var(--ink-3);
+            flex-shrink: 0;
+        }
+
+        #searchInput {
+            flex: 1;
+            border: none;
+            outline: none;
+            background: transparent;
+            font-family: var(--sans);
+            font-size: 15px;
+            color: var(--ink);
+            padding: 16px 0;
+        }
+
+        #searchInput::placeholder {
+            color: var(--fog-3);
+        }
+
+        .search-btn {
+            padding: 12px 28px;
+            border-radius: 50px;
+            background: var(--gold);
+            color: var(--white);
+            font-family: var(--sans);
+            font-size: 14px;
+            font-weight: 500;
+            border: none;
+            cursor: default;
+            flex-shrink: 0;
+            transition: all .3s var(--spring);
+        }
+
+        .search-btn:hover {
+            background: var(--gold-light);
+            transform: scale(1.03);
+        }
+
+.search-dropdown {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            right: 0;
+            background: var(--white);
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--fog-2);
+            max-height: 420px;
+            overflow-y: auto;
+            display: none;
+            z-index: 100;
+        }
+
+        .search-dropdown.open {
+            display: block;
+        }
+
+        .search-dropdown::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .search-dropdown::-webkit-scrollbar-thumb {
+            background: var(--fog-3);
+            border-radius: 3px;
+        }
+
+        .sd-group-label {
+            padding: 14px 24px 6px;
+            font-size: 9px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--ink-3);
+            font-weight: 600;
+        }
+
+        .sd-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 24px;
+            cursor: default;
+            transition: background .15s;
+            text-decoration: none;
+            color: var(--ink);
+        }
+
+        .sd-item:hover {
+            background: var(--fog);
+        }
+
+        .sd-item-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: var(--fog);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .sd-item-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .sd-item-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .sd-item-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--ink);
+        }
+
+        .sd-item-meta {
+            font-size: 11px;
+            color: var(--ink-3);
+        }
+
+        .sd-item-type {
+            font-size: 9px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .sd-item-type.state {
+            background: var(--gold-pale);
+            color: var(--gold);
+        }
+
+        .sd-item-type.city {
+            background: #e8f4ec;
+            color: #2d8a56;
+        }
+
+        .sd-item-type.place {
+            background: #e8ecf4;
+            color: #4a5d9c;
+        }
+
+        .sd-no-results {
+            padding: 32px 24px;
+            text-align: center;
+            color: var(--ink-3);
+            font-size: 14px;
+        }
+
+.trending-section {
+            max-width: 720px;
+            margin: 20px auto 0;
+            padding: 0 56px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .trending-label {
+            font-size: 11px;
+            letter-spacing: 1px;
+            color: var(--ink-3);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .trending-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #f59e0b;
+            animation: pulse 2s ease infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1)
+            }
+
+            50% {
+                opacity: .4;
+                transform: scale(.7)
+            }
+        }
+
+        .trending-chip {
+            padding: 6px 16px;
+            border-radius: 30px;
+            border: 1px solid var(--fog-3);
+            background: var(--white);
+            font-size: 12px;
+            color: var(--ink-2);
+            text-decoration: none;
+            transition: all .25s var(--ease);
+            cursor: default;
+        }
+
+        .trending-chip:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+            background: var(--gold-pale);
+            transform: translateY(-2px);
+        }
+
+.category-section {
+            padding: 56px 56px 0;
+            text-align: center;
+        }
+
+        .category-pills {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .cat-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border-radius: 50px;
+            border: 1.5px solid var(--fog-3);
+            background: var(--white);
+            font-family: var(--sans);
+            font-size: 14px;
+            font-weight: 400;
+            color: var(--ink-2);
+            cursor: default;
+            text-decoration: none;
+            transition: all .3s var(--ease);
+        }
+
+        .cat-pill:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+            background: var(--gold-pale);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(196, 154, 60, .15);
+        }
+
+        .cat-pill-emoji {
+            font-size: 18px;
+        }
+
+.states-section {
+            padding: 72px 56px 40px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .section-eyebrow {
+            font-size: 10px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-eyebrow-line {
+            width: 28px;
+            height: 1px;
+            background: var(--gold);
+            opacity: .5;
+        }
+
+        .section-title {
+            font-family: var(--serif);
+            font-size: clamp(28px, 4vw, 44px);
+            font-weight: 400;
+            color: var(--ink);
+            line-height: 1.1;
+        }
+
+        .section-title em {
+            font-style: italic;
+            color: var(--gold);
+        }
+
+        .section-count {
+            font-size: 13px;
+            color: var(--ink-3);
+            padding: 6px 16px;
+            border: 1px solid var(--fog-3);
+            border-radius: 30px;
+        }
+
+        .states-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+        .state-card {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            aspect-ratio: 4/3;
+            cursor: default;
+            text-decoration: none;
+            display: block;
+            box-shadow: var(--shadow);
+            transition: transform .5s var(--ease), box-shadow .5s var(--ease);
+        }
+
+        .state-card:hover {
+            transform: translateY(-8px) scale(1.01);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .state-card-img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform .8s var(--ease);
+            filter: brightness(.65) saturate(1.1);
+        }
+
+        .state-card:hover .state-card-img {
+            transform: scale(1.08);
+            filter: brightness(.55) saturate(1.2);
+        }
+
+        .state-card-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(10, 8, 6, .9) 0%, rgba(10, 8, 6, .3) 50%, rgba(10, 8, 6, .1) 100%);
+        }
+
+        .state-card-shimmer {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(196, 154, 60, 0) 30%, rgba(196, 154, 60, .08) 50%, rgba(196, 154, 60, 0) 70%);
+            opacity: 0;
+            transition: opacity .5s;
+        }
+
+        .state-card:hover .state-card-shimmer {
+            opacity: 1;
+        }
+
+        .state-card-badge {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            background: rgba(10, 8, 6, .5);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, .1);
+            font-size: 10px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, .7);
+        }
+
+        .state-card-badge.ut {
+            background: rgba(74, 125, 156, .3);
+            border-color: rgba(74, 125, 156, .4);
+            color: var(--ut-light);
+        }
+
+        .state-card-body {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 24px 22px 20px;
+        }
+
+        .state-card-emoji {
+            font-size: 28px;
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .state-card-region {
+            font-size: 10px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, .4);
+            margin-bottom: 4px;
+        }
+
+        .state-card-name {
+            font-family: var(--serif);
+            font-size: 22px;
+            font-weight: 500;
+            color: var(--white);
+            line-height: 1.15;
+            margin-bottom: 6px;
+        }
+
+        .state-card-tagline {
+            font-size: 12px;
+            font-weight: 300;
+            color: rgba(255, 255, 255, .45);
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .state-card-arrow {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(196, 154, 60, .15);
+            border: 1px solid rgba(196, 154, 60, .3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gold-light);
+            font-size: 14px;
+            opacity: 0;
+            transform: translateX(-8px);
+            transition: all .4s var(--ease);
+        }
+
+        .state-card:hover .state-card-arrow {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .state-card.ut-card .state-card-arrow {
+            background: rgba(74, 125, 156, .15);
+            border-color: rgba(74, 125, 156, .3);
+            color: var(--ut-light);
+        }
+
+.state-card {
+            opacity: 0;
+            transform: translateY(24px);
+        }
+
+        .state-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+            transition: opacity .6s var(--ease), transform .6s var(--ease);
+        }
+
+.ut-section {
+            padding: 0 56px 80px;
+        }
+
+        .ut-divider {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 32px;
+        }
+
+        .ut-divider-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 18px;
+            border-radius: 30px;
+            background: var(--ut-pale);
+            color: var(--ut-accent);
+            font-size: 10px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-weight: 600;
+            border: 1px solid rgba(74, 125, 156, .2);
+        }
+
+        .ut-divider-line {
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, var(--fog-3), transparent);
+        }
+
+        .ut-divider-count {
+            font-size: 12px;
+            color: var(--ink-3);
+        }
+
+footer {
+            background: #060402;
+            padding: 72px 56px 40px;
+        }
+
+        .footer-top {
+            display: flex;
+            gap: 64px;
+            margin-bottom: 48px;
+            padding-bottom: 48px;
+            border-bottom: 1px solid rgba(255, 255, 255, .05);
+            flex-wrap: wrap;
+        }
+
+        .footer-brand {
+            flex: 0 0 260px;
+        }
+
+        .footer-logo {
+            font-family: var(--serif);
+            font-size: 24px;
+            color: var(--white);
+            margin-bottom: 12px;
+        }
+
+        .footer-logo span {
+            color: var(--gold);
+        }
+
+        .footer-tagline {
+            font-size: 13px;
+            font-weight: 300;
+            color: rgba(255, 255, 255, .2);
+            line-height: 1.8;
+        }
+
+        .footer-links-grid {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 28px;
+        }
+
+        .footer-col-title {
+            font-size: 9px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, .18);
+            margin-bottom: 16px;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 10px;
+        }
+
+        .footer-links a {
+            font-size: 13px;
+            font-weight: 300;
+            color: rgba(255, 255, 255, .35);
+            text-decoration: none;
+            transition: color .25s;
+        }
+
+        .footer-links a:hover {
+            color: var(--gold-light);
+        }
+
+        .footer-bottom {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .footer-copy {
+            font-size: 11px;
+            color: rgba(255, 255, 255, .12);
+        }
+
+@media (max-width: 900px) {
+
+            .search-section,
+            .trending-section,
+            .category-section,
+            .states-section,
+            .ut-section,
+            footer {
+                padding-left: 20px;
+                padding-right: 20px;
+            }
+
+            .states-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 16px;
+            }
+
+            .hero {
+                min-height: 70vh;
+            }
+
+            .footer-top {
+                flex-direction: column;
+                gap: 28px;
+            }
+
+            .footer-brand {
+                flex: 0 0 auto;
+            }
+
+            .footer-links-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .states-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-stats {
+                gap: 24px;
+                flex-wrap: wrap;
+            }
+
+            .search-container {
+                border-radius: 20px;
+                flex-direction: column;
+                padding: 8px;
+            }
+
+            .search-btn {
+                width: 100%;
+                border-radius: 16px;
+            }
+
+            .search-icon {
+                display: none;
+            }
+
+            .category-pills {
+                gap: 8px;
+            }
+
+            .cat-pill {
+                padding: 10px 18px;
+                font-size: 13px;
+            }
+
+            .footer-links-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+.fade-in {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity .6s var(--ease), transform .6s var(--ease);
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+  <link rel="stylesheet" href="/stylesheet/cursor.css" />
+  <%- include('partials/themeHead') %>
+</head>
+
+<body>
+
+<div id="loader">
+        <div class="loader-chakra"></div>
+        <div class="loader-text">Explore <span>India</span></div>
+        <div class="loader-bar">
+            <div class="loader-bar-fill"></div>
+        </div>
+    </div>
+
+<nav id="mainNav">
+        <div class="nav-left">
+            <a href="/explore" class="nav-brand">
+                <div class="nav-brand-icon">☸</div>
+                Explore <em>India</em>
+            </a>
+            <a href="/home" class="nav-back" title="Back to Home">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M19 12H5" />
+                    <path d="M12 19l-7-7 7-7" />
+                </svg>
+                Home
+            </a>
+        </div>
+        <div class="nav-center">
+            <a href="#states" class="nav-link">States</a>
+            <a href="#uts" class="nav-link">Territories</a>
+        </div>
+        <div class="nav-right">
+            <a href="/home" class="nav-cta">Dashboard</a>
+            <button id="exploreMenuBtn" class="md:hidden" onclick="toggleExploreMenu()" aria-label="Open menu"
+              style="display:none;width:38px;height:38px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.06);backdrop-filter:blur(8px);cursor:pointer;align-items:center;justify-content:center;color:rgba(255,255,255,0.7);font-size:1.1rem;transition:all 0.2s;margin-left:8px;flex-shrink:0">
+              ☰
+            </button>
+        </div>
+    </nav>
+    <div id="exploreMobileMenu" style="display:none;position:fixed;top:72px;left:0;right:0;background:rgba(254,251,246,0.98);backdrop-filter:blur(20px);z-index:299;padding:12px 20px 16px;border-bottom:1px solid rgba(10,8,6,0.08);box-shadow:0 4px 20px rgba(10,8,6,0.1)">
+      <a href="#states" onclick="toggleExploreMenu()" style="display:flex;align-items:center;padding:12px 14px;border-radius:10px;color:#0a0806;font-size:14px;font-weight:500;text-decoration:none;transition:background 0.15s" onmouseover="this.style.background='rgba(196,154,60,0.08)'" onmouseout="this.style.background='transparent'">🏛 States of India</a>
+      <a href="#uts" onclick="toggleExploreMenu()" style="display:flex;align-items:center;padding:12px 14px;border-radius:10px;color:#0a0806;font-size:14px;font-weight:500;text-decoration:none;transition:background 0.15s" onmouseover="this.style.background='rgba(196,154,60,0.08)'" onmouseout="this.style.background='transparent'">🗺 Union Territories</a>
+      <a href="/home" style="display:flex;align-items:center;padding:12px 14px;border-radius:10px;color:#c49a3c;font-size:14px;font-weight:500;text-decoration:none;transition:background 0.15s" onmouseover="this.style.background='rgba(196,154,60,0.08)'" onmouseout="this.style.background='transparent'">← Back to Home</a>
+    </div>
+
+<section class="hero" id="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <div class="hero-eyebrow">
+                <div class="hero-eyebrow-line"></div>
+                Your Travel Guide
+            </div>
+            <h1 class="hero-h1">Discover<br><em>Incredible India</em></h1>
+            <p class="hero-desc">From Himalayan peaks to tropical shores — explore every state, every culture, every
+                hidden gem across the world's most diverse country.</p>
+            <div class="hero-stats">
+                <div class="hero-stat"><strong>28</strong><span>States</span></div>
+                <div class="hero-stat"><strong>8</strong><span>Territories</span></div>
+                <div class="hero-stat"><strong>500+</strong><span>Destinations</span></div>
+            </div>
+        </div>
+    </section>
+
+<div class="search-section">
+        <div class="search-container" id="searchContainer">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="searchInput" placeholder="Search cities, states, places, experiences..."
+                autocomplete="off" />
+            <button class="search-btn" id="searchBtn" onclick="doSearch()">Search</button>
+            <div class="search-dropdown" id="searchDropdown"></div>
+        </div>
+    </div>
+
+<div class="trending-section">
+        <span class="trending-label"><span class="trending-dot"></span> Trending</span>
+        <% if (typeof trending !=='undefined' ) { %>
+            <% trending.forEach(t=> { %>
+                <a class="trending-chip" href="/search?q=<%= encodeURIComponent(t.text) %>">
+                    <%= t.text %>
+                </a>
+                <% }); %>
+                    <% } %>
+    </div>
+
+<div class="category-section fade-in">
+        <div class="category-pills">
+            <% if (typeof categories !=='undefined' ) { %>
+                <% categories.forEach(cat=> { %>
+                    <a class="cat-pill" href="/explore/category/<%= cat.id %>">
+                        <span class="cat-pill-emoji">
+                            <%= cat.emoji %>
+                        </span>
+                        <%= cat.label %>
+                    </a>
+                    <% }); %>
+                        <% } %>
+        </div>
+    </div>
+
+<section class="states-section" id="states">
+        <div class="section-header fade-in">
+            <div>
+                <div class="section-eyebrow">
+                    <div class="section-eyebrow-line"></div> States of India
+                </div>
+                <h2 class="section-title">Explore Every <em>State</em></h2>
+            </div>
+            <div class="section-count">28 states</div>
+        </div>
+        <div class="states-grid" id="statesGrid">
+            <% if (typeof states !=='undefined' ) { %>
+                <% states.forEach(s=> { %>
+                    <a href="/explore/<%= s.id %>" class="state-card" data-region="<%= s.region %>">
+                        <img class="state-card-img pexels-img" data-query="<%= s.name %> tourism India"
+                            src="<%= s.image %>" alt="<%= s.name %>" loading="lazy"
+                            onerror="this.src='https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=800&q=80'" />
+                        <div class="state-card-overlay"></div>
+                        <div class="state-card-shimmer"></div>
+                        <span class="state-card-badge">
+                            <%= s.region %>
+                        </span>
+                        <div class="state-card-body">
+                            <span class="state-card-emoji">
+                                <%= s.emoji %>
+                            </span>
+                            <div class="state-card-region">
+                                <%= s.region %>
+                            </div>
+                            <div class="state-card-name">
+                                <%= s.name %>
+                            </div>
+                            <div class="state-card-tagline">
+                                <%= s.tagline %>
+                            </div>
+                        </div>
+                        <div class="state-card-arrow">→</div>
+                    </a>
+                    <% }); %>
+                        <% } %>
+        </div>
+    </section>
+
+<section class="ut-section" id="uts">
+        <div class="ut-divider fade-in">
+            <span class="ut-divider-badge">🏝 Union Territories</span>
+            <div class="ut-divider-line"></div>
+            <span class="ut-divider-count">
+                <%= typeof unionTerritories !=='undefined' ? unionTerritories.length : 0 %> territories
+            </span>
+        </div>
+        <div class="states-grid" id="utsGrid">
+            <% if (typeof unionTerritories !=='undefined' ) { %>
+                <% unionTerritories.forEach(s=> { %>
+                    <a href="/explore/<%= s.id %>" class="state-card ut-card" data-region="<%= s.region %>">
+                        <img class="state-card-img pexels-img" data-query="<%= s.name %> tourism India"
+                            src="<%= s.image %>" alt="<%= s.name %>" loading="lazy"
+                            onerror="this.src='https://images.unsplash.com/photo-1559128010-7c1ad6e1b6a5?w=800&q=80'" />
+                        <div class="state-card-overlay"></div>
+                        <div class="state-card-shimmer"></div>
+                        <span class="state-card-badge ut">Union Territory</span>
+                        <div class="state-card-body">
+                            <span class="state-card-emoji">
+                                <%= s.emoji %>
+                            </span>
+                            <div class="state-card-region">
+                                <%= s.region %>
+                            </div>
+                            <div class="state-card-name">
+                                <%= s.name %>
+                            </div>
+                            <div class="state-card-tagline">
+                                <%= s.tagline %>
+                            </div>
+                        </div>
+                        <div class="state-card-arrow">→</div>
+                    </a>
+                    <% }); %>
+                        <% } %>
+        </div>
+    </section>
+
+<footer>
+        <div class="footer-top">
+            <div class="footer-brand">
+                <div class="footer-logo">Explore <span>India</span></div>
+                <p class="footer-tagline">Your complete travel guide to India — every state, every culture, real
+                    destinations powered by local knowledge.</p>
+            </div>
+            <div class="footer-links-grid">
+                <div>
+                    <div class="footer-col-title">Popular States</div>
+                    <ul class="footer-links">
+                        <li><a href="/explore/rajasthan">Rajasthan</a></li>
+                        <li><a href="/explore/kerala">Kerala</a></li>
+                        <li><a href="/explore/goa">Goa</a></li>
+                        <li><a href="/explore/himachal-pradesh">Himachal Pradesh</a></li>
+                        <li><a href="/explore/uttarakhand">Uttarakhand</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <div class="footer-col-title">Categories</div>
+                    <ul class="footer-links">
+                        <% if (typeof categories !=='undefined' ) { %>
+                            <% categories.forEach(cat=> { %>
+                                <li><a href="/explore/category/<%= cat.id %>">
+                                        <%= cat.emoji %>
+                                            <%= cat.label %>
+                                    </a></li>
+                                <% }); %>
+                                    <% } %>
+                    </ul>
+                </div>
+                <div>
+                    <div class="footer-col-title">Quick Links</div>
+                    <ul class="footer-links">
+                        <li><a href="/home">Home</a></li>
+                        <li><a href="/explore">All Destinations</a></li>
+                        <li><a href="/profile">Profile</a></li>
+                        <li><a href="/reviews">Reviews</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span class="footer-copy">© 2026 Explore India · All rights reserved</span>
+            <span class="footer-copy">Built with ♥ for India lovers</span>
+        </div>
+    </footer>
+
+    <script>
+        function toggleExploreMenu() {
+            const menu = document.getElementById('exploreMobileMenu');
+            menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+        }
+
+        const mainNav = document.getElementById('mainNav');
+        window.addEventListener('scroll', () => {
+            mainNav.classList.toggle('scrolled', window.scrollY > 60);
+            // Close mobile menu on scroll
+            const menu = document.getElementById('exploreMobileMenu');
+            if (menu && menu.style.display === 'block') menu.style.display = 'none';
+        }, { passive: true });
+
+        window.addEventListener('load', () => {
+            document.querySelector('.hero').classList.add('loaded');
+            setTimeout(() => {
+                const loader = document.getElementById('loader');
+                loader.classList.add('out');
+                setTimeout(() => loader.remove(), 700);
+            }, 1200);
+
+            fetchPexelsImages();
+        });
+
+        const PEXELS_API_KEY = 'dOTA616IsHmn57iQunpoUOxq450tRjm2U6NrNa5Ok0iayBXqLb7AOlbs';
+        const PEXELS_CACHE_VER = 'v2';
+
+        if (localStorage.getItem('px_ver') !== PEXELS_CACHE_VER) {
+            Object.keys(localStorage).forEach(k => { if (k.startsWith('px_')) localStorage.removeItem(k); });
+            localStorage.setItem('px_ver', PEXELS_CACHE_VER);
+        }
+
+        async function fetchPexelsImages() {
+            const imgs = Array.from(document.querySelectorAll('.pexels-img'));
+            const CONCURRENCY = 6;
+
+            async function loadImg(img) {
+                if (img.dataset.loaded) return;
+                const query = img.getAttribute('data-query');
+                if (!query) return;
+
+                const cacheKey = 'px_' + PEXELS_CACHE_VER + '_' + query.replace(/\s+/g, '_');
+                try {
+                    const cached = localStorage.getItem(cacheKey);
+                    if (cached) { img.src = cached; img.dataset.loaded = 'true'; return; }
+                } catch (e) { }
+
+                try {
+                    const res = await fetch(
+                        `https://api.pexels.com/v1/search?query=${encodeURIComponent(query)}&per_page=5&orientation=landscape`,
+                        { headers: { Authorization: PEXELS_API_KEY } }
+                    );
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    if (data.photos && data.photos.length > 0) {
+                        const queryWords = query.toLowerCase().split(/\s+/);
+                        let bestPhoto = data.photos[0];
+                        for (const photo of data.photos) {
+                            const alt = (photo.alt || '').toLowerCase();
+                            const matches = queryWords.filter(w => w.length > 3 && alt.includes(w)).length;
+                            if (matches >= 2) { bestPhoto = photo; break; }
+                        }
+                        const url = bestPhoto.src.landscape || bestPhoto.src.large;
+                        img.src = url;
+                        img.dataset.loaded = 'true';
+                        try { localStorage.setItem(cacheKey, url); } catch (e) { }
+                    }
+                } catch (err) {
+                    console.error('Pexels API error:', err);
+                }
+            }
+
+            for (let i = 0; i < imgs.length; i += CONCURRENCY) {
+                await Promise.all(imgs.slice(i, i + CONCURRENCY).map(loadImg));
+            }
+        }
+
+        const cardObserver = new IntersectionObserver(entries => {
+            entries.forEach((e, i) => {
+                if (e.isIntersecting) {
+                    setTimeout(() => e.target.classList.add('visible'), i * 60);
+                    cardObserver.unobserve(e.target);
+                }
+            });
+        }, { threshold: .1 });
+        document.querySelectorAll('.state-card').forEach(c => cardObserver.observe(c));
+
+        const fadeObserver = new IntersectionObserver(entries => {
+            entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); fadeObserver.unobserve(e.target); } });
+        }, { threshold: .15 });
+        document.querySelectorAll('.fade-in').forEach(el => fadeObserver.observe(el));
+
+        const searchInput = document.getElementById('searchInput');
+        const searchDropdown = document.getElementById('searchDropdown');
+        let searchTimeout = null;
+
+        searchInput.addEventListener('input', function () {
+            clearTimeout(searchTimeout);
+            const q = this.value.trim();
+            if (q.length < 2) { searchDropdown.classList.remove('open'); return; }
+
+            searchTimeout = setTimeout(async () => {
+                try {
+                    const res = await fetch('/api/search?q=' + encodeURIComponent(q));
+                    const data = await res.json();
+                    renderSearchDropdown(data.results || []);
+                } catch (e) { console.error(e); }
+            }, 250);
+        });
+
+        searchInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') { e.preventDefault(); doSearch(); }
+        });
+
+        document.addEventListener('click', function (e) {
+            if (!document.getElementById('searchContainer').contains(e.target)) {
+                searchDropdown.classList.remove('open');
+            }
+        });
+
+        function renderSearchDropdown(results) {
+            if (!results.length) {
+                searchDropdown.innerHTML = '<div class="sd-no-results">No results found. Try different keywords.</div>';
+                searchDropdown.classList.add('open');
+                return;
+            }
+
+            const states = results.filter(r => r.type === 'state');
+            const cities = results.filter(r => r.type === 'city');
+            const places = results.filter(r => r.type === 'place');
+
+            let html = '';
+
+            if (states.length) {
+                html += '<div class="sd-group-label">States & Territories</div>';
+                states.slice(0, 4).forEach(r => {
+                    html += `<a class="sd-item" href="/explore/${r.stateId}">
+        <div class="sd-item-icon">${r.emoji}</div>
+        <div class="sd-item-info">
+          <div class="sd-item-name">${r.name}</div>
+          <div class="sd-item-meta">${r.region}</div>
+        </div>
+        <span class="sd-item-type state">State</span>
+      </a>`;
+                });
+            }
+
+            if (cities.length) {
+                html += '<div class="sd-group-label">Cities & Destinations</div>';
+                cities.slice(0, 6).forEach(r => {
+                    html += `<a class="sd-item" href="/city?state=${r.stateId}&id=${r.cityId}">
+        <div class="sd-item-icon"><img src="${r.image}" alt="${r.name}" onerror="this.parentElement.textContent='🏙️'" /></div>
+        <div class="sd-item-info">
+          <div class="sd-item-name">${r.name}</div>
+          <div class="sd-item-meta">${r.cityType} · ${r.stateName}</div>
+        </div>
+        <span class="sd-item-type city">City</span>
+      </a>`;
+                });
+            }
+
+            if (places.length) {
+                html += '<div class="sd-group-label">Places & Attractions</div>';
+                places.slice(0, 5).forEach(r => {
+                    html += `<a class="sd-item" href="/city?state=${r.stateId}&id=${r.cityId}">
+        <div class="sd-item-icon"><img src="${r.image}" alt="${r.name}" onerror="this.parentElement.textContent='🏛️'" /></div>
+        <div class="sd-item-info">
+          <div class="sd-item-name">${r.name}</div>
+          <div class="sd-item-meta">${r.category} · ${r.cityName}, ${r.stateName}</div>
+        </div>
+        <span class="sd-item-type place">Place</span>
+      </a>`;
+                });
+            }
+
+            searchDropdown.innerHTML = html;
+            searchDropdown.classList.add('open');
+        }
+
+        function doSearch() {
+            const q = searchInput.value.trim();
+            if (q) window.location.href = '/search?q=' + encodeURIComponent(q);
+        }
+    </script>
+
+<style>
+        *,
+        *::before,
+        *::after {
+            cursor: none !important;
+        }
+
+        #cur-dot {
+            position: fixed;
+            pointer-events: none;
+            z-index: 99999;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #1a1a1a;
+            transform: translate(-50%, -50%);
+            transition: transform 0.1s, background 0.2s;
+        }
+
+        #cur-ring {
+            position: fixed;
+            pointer-events: none;
+            z-index: 99998;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(26, 26, 26, 0.45);
+            transform: translate(-50%, -50%);
+            transition: width 0.25s, height 0.25s, border-color 0.25s, transform 0.1s;
+        }
+
+        body:has(a:hover) #cur-ring,
+        body:has(button:hover) #cur-ring,
+        body:has(.state-card:hover) #cur-ring,
+        body:has(.cat-pill:hover) #cur-ring {
+            width: 44px;
+            height: 44px;
+            border-color: rgba(196, 154, 60, 0.6);
+        }
+    </style>
+    <div id="cur-dot"></div>
+    <div id="cur-ring"></div>
+    <script>
+        (function () {
+            const dot = document.getElementById('cur-dot');
+            const ring = document.getElementById('cur-ring');
+            let mx = 0, my = 0, rx = 0, ry = 0;
+
+            document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+            document.addEventListener('mouseleave', () => { dot.style.opacity = '0'; ring.style.opacity = '0'; });
+            document.addEventListener('mouseenter', () => { dot.style.opacity = '1'; ring.style.opacity = '1'; });
+
+            (function animate() {
+                
+                dot.style.left = mx + 'px';
+                dot.style.top = my + 'px';
+                
+                rx += (mx - rx) * 0.10;
+                ry += (my - ry) * 0.10;
+                ring.style.left = rx + 'px';
+                ring.style.top = ry + 'px';
+                requestAnimationFrame(animate);
+            })();
+        })();
+    </script>
+    </script>
+  <%- include('partials/themeToggle') %>
+</body>
+
+</html>

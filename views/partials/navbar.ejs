@@ -1,0 +1,369 @@
+<style>
+  /* ── Navbar Styles ── */
+  .tq-nav-container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 1rem;
+  }
+  
+  @media (min-width: 640px) {
+    .tq-nav-container { padding: 0 1.5rem; }
+  }
+  @media (min-width: 1024px) {
+    .tq-nav-container { padding: 0 2rem; }
+  }
+
+  .tq-nav-link {
+    position: relative;
+    color: var(--tq-text-muted, #6b7280);
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 6px 12px;
+    border-radius: 20px;
+    transition: all 0.25s ease;
+  }
+
+  .tq-nav-link:hover {
+    color: #00AA6C;
+    background: rgba(0, 170, 108, 0.08);
+  }
+
+  .tq-nav-link.active {
+    color: #00AA6C;
+    background: rgba(0, 170, 108, 0.12);
+    font-weight: 700;
+  }
+
+  .tq-nav-link.active::after {
+    content: '';
+    position: absolute;
+    bottom: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #00AA6C;
+    box-shadow: 0 0 8px #00AA6C;
+  }
+
+  /* Theme Toggle */
+  .tq-theme-toggle {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: white;
+    border: 1.5px solid rgba(0, 0, 0, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  }
+
+  .tq-theme-toggle:hover {
+    transform: scale(1.08);
+    border-color: #00AA6C;
+    box-shadow: 0 4px 12px rgba(0, 170, 108, 0.2);
+  }
+
+  [data-theme="dark"] .tq-theme-toggle {
+    background: #1c232d;
+    border-color: rgba(255, 255, 255, 0.12);
+    color: #ffd166;
+  }
+
+  /* Mobile Menu */
+  #tqMobileMenu {
+    animation: tqSlideDown 0.25s ease-out;
+  }
+
+  @keyframes tqSlideDown {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .tq-mobile-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    color: #1a1a1a;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: background 0.15s ease;
+  }
+
+  .tq-mobile-link:hover {
+    background: rgba(0, 170, 108, 0.08);
+  }
+
+  /* Hamburger Animation */
+  .tq-hamburger {
+    width: 38px;
+    height: 38px;
+    padding: 10px 9px;
+    background: white;
+    border: 1.5px solid rgba(0, 0, 0, 0.08);
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: all 0.25s ease;
+  }
+
+  .tq-hamburger:hover {
+    border-color: #00AA6C;
+    background: rgba(0, 170, 108, 0.05);
+  }
+
+  .tq-hamburger span {
+    display: block;
+    width: 100%;
+    height: 2px;
+    background: #4a4a4a;
+    border-radius: 2px;
+    transition: all 0.25s ease;
+  }
+
+  .tq-hamburger:hover span {
+    background: #00AA6C;
+  }
+
+  .tq-hamburger.open span:nth-child(1) {
+    transform: translateY(5px) rotate(45deg);
+  }
+
+  .tq-hamburger.open span:nth-child(2) {
+    opacity: 0;
+  }
+
+  .tq-hamburger.open span:nth-child(3) {
+    transform: translateY(-5px) rotate(-45deg);
+  }
+
+  /* Avatar */
+  .tq-avatar {
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, #34E0A1, #00AA6C);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.9rem;
+    color: white;
+    box-shadow: 0 2px 8px rgba(0, 170, 108, 0.3);
+    text-decoration: none;
+    transition: transform 0.2s ease;
+  }
+
+  .tq-avatar:hover {
+    transform: scale(1.08);
+  }
+
+  /* CTA Button */
+  .tq-btn-nav {
+    padding: 8px 18px;
+    background: #00AA6C;
+    color: white;
+    border-radius: 100px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 10px rgba(0, 170, 108, 0.3);
+    text-decoration: none;
+  }
+
+  .tq-btn-nav:hover {
+    background: #009d62;
+    transform: translateY(-1px);
+  }
+
+  /* Wishlist Heart */
+  .tq-wishlist-btn {
+    color: #6b7280;
+    transition: color 0.2s ease;
+  }
+
+  .tq-wishlist-btn:hover {
+    color: #00AA6C;
+  }
+</style>
+
+<nav class="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-b border-gray-100 shadow-sm">
+  <div class="tq-nav-container">
+    <div class="flex items-center justify-between h-16">
+
+      <!-- Brand -->
+      <a href="/" class="flex items-center gap-2 font-bold text-xl text-teal-600 no-underline">
+        <div class="w-8 h-8 bg-gradient-to-br from-teal-400 to-emerald-500 rounded-full flex items-center justify-center text-white shadow-md">
+          🦉
+        </div>
+        <span>Trip<span class="text-emerald-600">Quest</span></span>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <div class="hidden md:flex items-center gap-2">
+        <a href="/" class="tq-nav-link" data-page="home">Home</a>
+        <a href="/explore" class="tq-nav-link" data-page="explore">Explore</a>
+        <a href="/experiences" class="tq-nav-link" data-page="experiences">Experiences</a>
+        <a href="/guides" class="tq-nav-link" data-page="guides">Guides</a>
+        <a href="/budget" class="tq-nav-link" data-page="budget">Budget</a>
+        <a href="/reviews" class="tq-nav-link" data-page="reviews">Reviews</a>
+      </div>
+
+      <!-- Right Side Actions -->
+      <div class="hidden md:flex items-center gap-3">
+        <!-- Theme Toggle -->
+        <button id="tqThemeToggle" class="tq-theme-toggle" title="Toggle theme" aria-label="Toggle light/dark mode">
+          <svg class="sun-icon w-5 h-5 text-gray-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+          <svg class="moon-icon w-5 h-5 hidden text-yellow-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+
+        <% if (typeof currentUser !== 'undefined' && currentUser) { %>
+          <!-- Wishlist -->
+          <a href="/wishlist" class="tq-wishlist-btn" title="Wishlist">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+            </svg>
+          </a>
+
+          <!-- User Menu -->
+          <% if (typeof userRole !== 'undefined' && userRole === 'admin') { %>
+            <a href="/admin/marketplace" class="tq-nav-link text-red-600">🛡️ Admin</a>
+          <% } else if (typeof userRole !== 'undefined' && userRole === 'host') { %>
+            <a href="/host/dashboard" class="tq-nav-link">🏡 Dashboard</a>
+          <% } else if (typeof userRole !== 'undefined' && userRole === 'guide') { %>
+            <a href="/guides/dashboard" class="tq-nav-link">📋 Guide</a>
+          <% } else { %>
+            <a href="/host/register" class="tq-nav-link">🌿 Become a Host</a>
+          <% } %>
+
+          <a href="/profile" class="tq-avatar">
+            <%= currentUser.name ? currentUser.name.charAt(0).toUpperCase() : 'U' %>
+          </a>
+        <% } else { %>
+          <a href="/login" class="tq-nav-link">Log In</a>
+          <a href="/signup" class="tq-btn-nav">Sign Up</a>
+        <% } %>
+      </div>
+
+      <!-- Mobile Menu Button -->
+      <button id="tqMenuBtn" class="tq-hamburger md:hidden" aria-label="Open menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="tqMobileMenu" class="hidden md:hidden pb-4">
+      <div class="border-t border-gray-100 pt-4 mt-2">
+        <div class="flex flex-col gap-1">
+          <a href="/" class="tq-mobile-link">🏠 Home</a>
+          <a href="/explore" class="tq-mobile-link">🗺️ Explore</a>
+          <a href="/experiences" class="tq-mobile-link">🌿 Experiences</a>
+          <a href="/guides" class="tq-mobile-link">🧭 Local Guides</a>
+          <a href="/budget" class="tq-mobile-link">💰 Budget Planner</a>
+          <a href="/reviews" class="tq-mobile-link">⭐ Reviews</a>
+          <a href="/about" class="tq-mobile-link">ℹ️ About</a>
+          
+          <% if (typeof currentUser !== 'undefined' && currentUser) { %>
+            <div class="border-t border-gray-100 mt-2 pt-2">
+              <a href="/wishlist" class="tq-mobile-link">❤️ Wishlist</a>
+              <a href="/profile" class="tq-mobile-link">👤 My Profile</a>
+              <% if (typeof userRole !== 'undefined' && userRole === 'admin') { %>
+                <a href="/admin/marketplace" class="tq-mobile-link text-red-600">🛡️ Admin Panel</a>
+              <% } else if (typeof userRole !== 'undefined' && userRole === 'host') { %>
+                <a href="/host/dashboard" class="tq-mobile-link">🏡 Host Dashboard</a>
+              <% } else if (typeof userRole !== 'undefined' && userRole === 'guide') { %>
+                <a href="/guides/dashboard" class="tq-mobile-link">📋 Guide Dashboard</a>
+              <% } else { %>
+                <a href="/host/register" class="tq-mobile-link">🌿 Become a Host</a>
+              <% } %>
+              <a href="/logout" class="tq-mobile-link text-gray-500">🚪 Log Out</a>
+            </div>
+          <% } else { %>
+            <div class="border-t border-gray-100 mt-2 pt-2">
+              <a href="/login" class="tq-mobile-link">🔑 Log In</a>
+              <a href="/signup" class="tq-mobile-link text-teal-600">✨ Sign Up</a>
+            </div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<script>
+  // Mobile menu toggle
+  const menuBtn = document.getElementById('tqMenuBtn');
+  const mobileMenu = document.getElementById('tqMobileMenu');
+
+  menuBtn.addEventListener('click', () => {
+    mobileMenu.classList.toggle('hidden');
+    menuBtn.classList.toggle('open');
+  });
+
+  // Theme toggle
+  const themeToggle = document.getElementById('tqThemeToggle');
+  const sunIcon = themeToggle.querySelector('.sun-icon');
+  const moonIcon = themeToggle.querySelector('.moon-icon');
+
+  function setTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('tq-theme', theme);
+    
+    if (theme === 'dark') {
+      sunIcon.classList.add('hidden');
+      moonIcon.classList.remove('hidden');
+    } else {
+      sunIcon.classList.remove('hidden');
+      moonIcon.classList.add('hidden');
+    }
+  }
+
+  // Initialize theme
+  const savedTheme = localStorage.getItem('tq-theme');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const currentTheme = savedTheme || (prefersDark ? 'dark' : 'light');
+  setTheme(currentTheme);
+
+  // Toggle on click
+  themeToggle.addEventListener('click', () => {
+    const current = document.documentElement.getAttribute('data-theme');
+    setTheme(current === 'dark' ? 'light' : 'dark');
+  });
+
+  // Active link highlighting
+  const currentPath = window.location.pathname;
+  document.querySelectorAll('.tq-nav-link[data-page]').forEach(link => {
+    const page = link.getAttribute('data-page');
+    if (
+      (page === 'home' && (currentPath === '/' || currentPath === '/home')) ||
+      (page === 'explore' && currentPath.startsWith('/explore')) ||
+      (page === 'experiences' && currentPath.startsWith('/experiences')) ||
+      (page === 'guides' && currentPath.includes('/guide')) ||
+      (page === 'budget' && currentPath.includes('/budget')) ||
+      (page === 'reviews' && currentPath.includes('/review'))
+    ) {
+      link.classList.add('active');
+    }
+  });
+</script>

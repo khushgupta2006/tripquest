@@ -1,0 +1,19 @@
+*, *::before, *::after,
+a, button, label, select,
+[role="button"], [onclick],
+.nav-link, .tab-btn, .btn, .btn-primary, .btn-social,
+.btn-green, .btn-logout, .btn-profile, .btn-cta,
+.avatar, .avatar-nav, .toggle-pw, .star-input label,
+.product-card, .about-card, .team-card, .place,
+.filter-chip, .chat-fab, .sugg-chip {
+    cursor: default !important;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="search"],
+input[type="number"],
+textarea {
+    cursor: text !important;
+}

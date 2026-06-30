@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= ownerName %>'s Wishlist — TripQuest</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <%- include('../partials/themeHead') %>
+</head>
+<body style="font-family:'Inter',sans-serif;background:var(--tq-bg);color:var(--tq-text);margin:0;">
+  <%- include('../partials/navbar') %>
+  <%- include('../partials/themeToggle') %>
+  <main style="padding-top:80px;min-height:100vh;max-width:800px;margin:0 auto;padding-left:20px;padding-right:20px;">
+    <div style="text-align:center;padding:40px 0;">
+      <span style="background:#00AA6C20;padding:5px 14px;border-radius:20px;font-size:.78rem;font-weight:600;color:#00AA6C;">SHARED COLLECTION</span>
+      <h1 style="font-size:2rem;font-weight:800;margin:16px 0 6px;"><%= wishlist.name %></h1>
+      <p style="color:var(--tq-text-muted);">by <%= ownerName %> • <%= wishlist.items.length %> items</p>
+      <% if (wishlist.description) { %><p style="color:var(--tq-text-secondary);margin-top:8px;"><%= wishlist.description %></p><% } %>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;">
+      <% wishlist.items.forEach(item => { %>
+        <div style="background:var(--tq-bg-card);border:1px solid var(--tq-border);border-radius:14px;padding:18px;">
+          <div style="font-size:1.4rem;margin-bottom:8px;"><%= item.itemType === 'city' ? '🏙️' : item.itemType === 'attraction' ? '📍' : '💎' %></div>
+          <h3 style="font-weight:600;font-size:.95rem;margin:0 0 4px;"><%= item.itemName %></h3>
+          <p style="font-size:.78rem;color:var(--tq-text-muted);"><%= item.state %><%= item.city ? ' • ' + item.city : '' %></p>
+        </div>
+      <% }); %>
+    </div>
+    <div style="text-align:center;padding:40px 0;">
+      <a href="/wishlist" style="display:inline-block;padding:14px 32px;background:#00AA6C;color:#fff;border-radius:12px;font-weight:700;text-decoration:none;">Create Your Wishlist →</a>
+    </div>
+  </main>
+  <%- include('../partials/footer') %>
+</body>
+</html>

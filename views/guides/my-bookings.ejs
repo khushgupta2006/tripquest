@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Bookings — TripQuest</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <%- include('../partials/themeHead') %>
+</head>
+<body style="font-family:'Inter',sans-serif;background:var(--tq-bg);color:var(--tq-text);margin:0;">
+  <%- include('../partials/navbar') %>
+  <%- include('../partials/themeToggle') %>
+
+  <main style="padding-top:80px;min-height:100vh;max-width:900px;margin:0 auto;padding:80px 20px 40px;">
+    <h1 style="font-size:1.8rem;font-weight:800;margin:0 0 8px;">📅 My Guide Bookings</h1>
+    <p style="color:var(--tq-text-muted);margin-bottom:30px;">Your upcoming and past guide bookings</p>
+
+    <% if (bookings && bookings.length) { %>
+      <% bookings.forEach(b => { %>
+        <div style="background:var(--tq-bg-card);border:1px solid var(--tq-border);border-radius:14px;padding:22px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;">
+          <div>
+            <div style="font-weight:700;font-size:1rem;"><%= b.guideName %></div>
+            <div style="font-size:.83rem;color:var(--tq-text-muted);margin-top:4px;">
+              📅 <%= new Date(b.date).toLocaleDateString('en-IN',{weekday:'short',year:'numeric',month:'short',day:'numeric'}) %> • ⏱️ <%= b.timeSlot %> • 📍 <%= b.city %>
+            </div>
+            <div style="font-size:.83rem;color:var(--tq-text-muted);margin-top:2px;">
+              👥 <%= b.groupSize %> people • <%= b.duration %>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-weight:700;font-size:1.1rem;color:#00AA6C;">₹<%= b.totalPrice.toLocaleString('en-IN') %></div>
+            <span style="padding:3px 12px;border-radius:12px;font-size:.72rem;font-weight:600;
+              background:<%= b.status==='pending'?'#f59e0b20':b.status==='confirmed'?'#6366f120':b.status==='completed'?'#00AA6C20':'#ef444420' %>;
+              color:<%= b.status==='pending'?'#f59e0b':b.status==='confirmed'?'#6366f1':b.status==='completed'?'#00AA6C':'#ef4444' %>;"><%= b.status.toUpperCase() %></span>
+            <% if (b.status === 'completed' && !b.rating) { %>
+              <div style="margin-top:10px;">
+                <button onclick="showReviewForm('<%= b._id %>')" style="background:#f59e0b;color:#fff;border:none;padding:6px 14px;border-radius:8px;font-size:.78rem;cursor:pointer;font-weight:600;">⭐ Leave Review</button>
+              </div>
+            <% } %>
+          </div>
+        </div>
+        <!-- Hidden review form -->
+        <div id="review-<%= b._id %>" style="display:none;background:var(--tq-bg-card);border:1px solid var(--tq-border);border-radius:12px;padding:20px;margin:-8px 0 14px;">
+          <div style="display:flex;gap:4px;margin-bottom:10px;" id="stars-<%= b._id %>">
+            <% for(let i=1;i<=5;i++) { %><span onclick="setRating('<%= b._id %>',<%= i %>)" style="cursor:pointer;font-size:1.3rem;color:var(--tq-text-faint);" data-star="<%= i %>">★</span><% } %>
+          </div>
+          <textarea id="reviewText-<%= b._id %>" rows="2" placeholder="Share your experience..." style="width:100%;padding:10px;border:1.5px solid var(--tq-border-strong);border-radius:8px;background:var(--tq-bg-soft);color:var(--tq-text);font-size:.9rem;outline:none;resize:vertical;box-sizing:border-box;font-family:inherit;margin-bottom:10px;"></textarea>
+          <button onclick="submitReview('<%= b._id %>')" style="background:#00AA6C;color:#fff;border:none;padding:8px 18px;border-radius:8px;font-size:.85rem;cursor:pointer;font-weight:600;">Submit Review</button>
+        </div>
+      <% }); %>
+    <% } else { %>
+      <div style="text-align:center;padding:80px 20px;">
+        <div style="font-size:4rem;margin-bottom:16px;">📅</div>
+        <h3 style="font-weight:700;">No bookings yet</h3>
+        <p style="color:var(--tq-text-muted);margin-top:8px;"><a href="/guides" style="color:#00AA6C;font-weight:600;">Browse guides</a> and book your first tour!</p>
+      </div>
+    <% } %>
+  </main>
+
+  <div id="toast" style="position:fixed;bottom:30px;right:30px;padding:14px 24px;border-radius:12px;color:#fff;font-weight:600;font-size:.9rem;z-index:9999;opacity:0;transform:translateY(20px);transition:all .4s;pointer-events:none;"></div>
+  <%- include('../partials/footer') %>
+
+  <script>
+    const ratings = {};
+    function showToast(m,t='success'){const e=document.getElementById('toast');e.textContent=m;e.style.background=t==='success'?'#00AA6C':'#ef4444';e.style.opacity='1';e.style.transform='translateY(0)';setTimeout(()=>{e.style.opacity='0';e.style.transform='translateY(20px)';},3000);}
+    function showReviewForm(id){document.getElementById('review-'+id).style.display='block';}
+    function setRating(id,r){
+      ratings[id]=r;
+      document.querySelectorAll('#stars-'+id+' span').forEach(s=>{s.style.color=parseInt(s.dataset.star)<=r?'#f59e0b':'var(--tq-text-faint)';});
+    }
+    async function submitReview(id){
+      const rating=ratings[id];const review=document.getElementById('reviewText-'+id).value;
+      if(!rating)return showToast('Select a rating','error');
+      try{
+        const res=await fetch(`/guides/booking/${id}/review`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({rating,review})});
+        if(!res.ok)throw new Error('Failed');
+        showToast('Review submitted!');document.getElementById('review-'+id).style.display='none';
+      }catch(e){showToast(e.message,'error');}
+    }
+  </script>
+</body>
+</html>

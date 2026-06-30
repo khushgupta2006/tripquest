@@ -1,0 +1,3326 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TripQuest – Discover the World</title>
+  <script>
+    /* Apply saved/system theme before first paint to avoid a flash */
+    (function () {
+      try {
+        var saved = localStorage.getItem('tq-theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = saved || (prefersDark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {}
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet" />
+  <style>
+    /* ── THEME TOKENS ───────────────────────────────────────────── */
+    :root {
+      --bg:                 #f7f8fa;
+      --bg-section:         #ffffff;
+      --bg-section-alt:     #f7f8fa;
+      --bg-card:            #ffffff;
+      --bg-hero-from:       #ffffff;
+      --bg-hero-mid:        #f0fdf8;
+      --bg-hero-to:         #e6fdf5;
+      --bg-dot-color:       #f0f2f5;
+      --dot:                #c8cdd6;
+      --text:               #1a1a1a;
+      --text-muted:         #8a8a8a;
+      --text-secondary:     #4a4a4a;
+      --text-faint:         #b0b0b0;
+      --border:             rgba(0,0,0,0.07);
+      --border-strong:      #d4d4d4;
+      --navbar-bg:          rgba(255, 255, 255, 0.92);
+      --shadow-sm:          0 2px 8px rgba(0, 0, 0, 0.04);
+      --shadow-md:          0 4px 24px rgba(0, 0, 0, 0.08);
+      --shadow-lift:        0 12px 32px rgba(0, 170, 108, 0.12);
+      --accent:             #00AA6C;
+      --accent-soft:        #34E0A1;
+    }
+
+    /* ── DARK THEME OVERRIDES ───────────────────────────────────── */
+    [data-theme="dark"] {
+      --bg:                 #0d1117;
+      --bg-section:         #161b22;
+      --bg-section-alt:     #11161d;
+      --bg-card:            #1c232d;
+      --bg-hero-from:       #0d1117;
+      --bg-hero-mid:        #112019;
+      --bg-hero-to:         #0a1e15;
+      --bg-dot-color:       #0d1117;
+      --dot:                #2a3142;
+      --text:               #e6edf3;
+      --text-muted:         #8b949e;
+      --text-secondary:     #c9d1d9;
+      --text-faint:         #6e7681;
+      --border:             rgba(255,255,255,0.08);
+      --border-strong:      rgba(255,255,255,0.16);
+      --navbar-bg:          rgba(13, 17, 23, 0.88);
+      --shadow-sm:          0 2px 8px rgba(0, 0, 0, 0.35);
+      --shadow-md:          0 4px 24px rgba(0, 0, 0, 0.45);
+      --shadow-lift:        0 12px 32px rgba(52, 224, 161, 0.18);
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    .dot-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-color: var(--bg-dot-color);
+      background-image: radial-gradient(circle, var(--dot) 1px, transparent 1px);
+      background-size: 24px 24px;
+      transition: background-color 0.35s ease;
+    }
+
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--navbar-bg);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 1px 12px rgba(0, 0, 0, 0.06);
+      transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.3s;
+    }
+
+    .green-text {
+      background: linear-gradient(135deg, #00AA6C 0%, #34E0A1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-section {
+      background: linear-gradient(160deg, #ffffff 0%, #f0fdf8 50%, #e6fdf5 100%);
+      border-bottom: 1px solid rgba(52, 224, 161, 0.15);
+    }
+
+    .search-wrap {
+      background: white;
+      border: 1.5px solid #d4d4d4;
+      border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+      transition: all 0.2s;
+    }
+
+    .search-wrap:focus-within {
+      border-color: #00AA6C;
+      box-shadow: 0 4px 24px rgba(0, 170, 108, 0.15);
+    }
+
+    .search-input {
+      outline: none;
+      background: transparent;
+    }
+
+    .feature-card {
+      background: white;
+      border: 1.5px solid rgba(0, 0, 0, 0.07);
+      border-radius: 16px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .feature-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 12px 32px rgba(0, 170, 108, 0.12);
+      border-color: rgba(0, 170, 108, 0.25);
+    }
+
+    .dest-card {
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1.5px solid rgba(0, 0, 0, 0.07);
+      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      position: relative;
+    }
+
+    .dest-card:hover {
+      transform: translateY(-10px) scale(1.02);
+      box-shadow: 0 20px 48px rgba(0, 170, 108, 0.15);
+      border-color: rgba(0, 170, 108, 0.3);
+    }
+
+    .dest-card img {
+      height: 220px;
+      width: 100%;
+      object-fit: cover;
+      transition: 0.4s;
+    }
+
+    .dest-card:hover img {
+      transform: scale(1.07);
+    }
+
+    .dest-overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.75), transparent);
+      padding: 1.5rem;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: 0.35s;
+    }
+
+    .dest-card:hover .dest-overlay {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+.exp-card {
+      background: white;
+      border: 1.5px solid rgba(0, 0, 0, 0.07);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      cursor: default;
+    }
+
+    .exp-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 16px 40px rgba(0, 170, 108, 0.14);
+      border-color: rgba(0, 170, 108, 0.28);
+    }
+
+    .exp-card img {
+      height: 190px;
+      width: 100%;
+      object-fit: cover;
+      transition: 0.4s;
+    }
+
+    .exp-card:hover img {
+      transform: scale(1.06);
+    }
+
+    .exp-tag {
+      display: inline-block;
+      background: rgba(52, 224, 161, 0.13);
+      color: #00AA6C;
+      border: 1px solid rgba(0, 170, 108, 0.2);
+      border-radius: 100px;
+      padding: 3px 12px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .stat-card {
+      background: white;
+      border: 1.5px solid rgba(0, 0, 0, 0.07);
+      border-radius: 14px;
+      padding: 1.75rem 1.5rem;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      transition: all 0.25s;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(0, 170, 108, 0.12);
+    }
+
+    .badge {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: linear-gradient(135deg, #00AA6C, #34E0A1);
+      color: white;
+      padding: 5px 14px;
+      border-radius: 100px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(0, 170, 108, 0.35);
+      z-index: 10;
+    }
+
+    .btn-green {
+      background: #34E0A1;
+      color: #1a1a1a;
+      font-weight: 800;
+      font-family: 'Nunito', sans-serif;
+      border-radius: 10px;
+      transition: all 0.22s;
+      box-shadow: 0 4px 14px rgba(52, 224, 161, 0.38);
+      border: none;
+      cursor: default;
+    }
+
+    .btn-green:hover {
+      background: #28d494;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(52, 224, 161, 0.48);
+    }
+
+.nav-link {
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 6px 14px;
+      border-radius: 20px;
+      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+      position: relative;
+      cursor: pointer;
+    }
+
+    .nav-link:hover {
+      color: var(--accent) !important;
+      background: rgba(0, 170, 108, 0.08);
+      transform: translateY(-1.5px);
+    }
+
+    .nav-link.active {
+      color: var(--accent) !important;
+      background: rgba(0, 170, 108, 0.12);
+      font-weight: 800;
+    }
+
+    .nav-link.active::after {
+      content: '';
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+.avatar {
+      width: 38px;
+      height: 38px;
+      background: linear-gradient(135deg, #34E0A1, #00AA6C);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.95rem;
+      color: white;
+      cursor: default;
+      text-decoration: none;
+      transition: all 0.2s;
+      box-shadow: 0 2px 8px rgba(0, 170, 108, 0.35);
+      flex-shrink: 0;
+    }
+
+    .avatar:hover {
+      transform: scale(1.08);
+      box-shadow: 0 4px 14px rgba(0, 170, 108, 0.45);
+    }
+
+.greeting-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(52, 224, 161, 0.1);
+      border: 1.5px solid rgba(0, 170, 108, 0.2);
+      border-radius: 100px;
+      padding: 5px 14px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: #00AA6C;
+    }
+
+.btn-profile {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: white;
+      border: 1.5px solid rgba(0, 170, 108, 0.35);
+      color: #00AA6C;
+      font-weight: 800;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.83rem;
+      border-radius: 10px;
+      padding: 7px 16px;
+      cursor: default;
+      text-decoration: none;
+      transition: all 0.22s;
+      box-shadow: 0 2px 8px rgba(0, 170, 108, 0.1);
+    }
+
+    .btn-profile:hover {
+      background: rgba(0, 170, 108, 0.07);
+      border-color: #00AA6C;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 14px rgba(0, 170, 108, 0.18);
+    }
+
+.btn-logout {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #8a8a8a;
+      text-decoration: none;
+      padding: 6px 14px;
+      border: 1.5px solid #d4d4d4;
+      border-radius: 8px;
+      transition: all 0.2s;
+      font-family: 'Nunito', sans-serif;
+      background: transparent;
+      cursor: default;
+    }
+
+    .btn-logout:hover {
+      border-color: #e05252;
+      color: #e05252;
+    }
+
+    .pop-tag {
+      padding: 6px 16px;
+      border: 1.5px solid #d4d4d4;
+      border-radius: 100px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #4a4a4a;
+      background: white;
+      cursor: default;
+      transition: all 0.2s;
+    }
+
+    .pop-tag:hover {
+      border-color: #00AA6C;
+      color: #00AA6C;
+      background: rgba(0, 170, 108, 0.05);
+    }
+
+    .test-card {
+      background: white;
+      border: 1.5px solid rgba(0, 0, 0, 0.07);
+      border-radius: 16px;
+      padding: 1.75rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      transition: all 0.25s;
+    }
+
+    .test-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 28px rgba(0, 170, 108, 0.1);
+      border-color: rgba(0, 170, 108, 0.2);
+    }
+
+    .icon-box {
+      width: 54px;
+      height: 54px;
+      background: linear-gradient(135deg, rgba(52, 224, 161, 0.15), rgba(0, 170, 108, 0.1));
+      border: 1.5px solid rgba(0, 170, 108, 0.2);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      transition: 0.25s;
+      margin-bottom: 1rem;
+    }
+
+    .feature-card:hover .icon-box {
+      transform: scale(1.1) rotate(4deg);
+      border-color: rgba(0, 170, 108, 0.4);
+    }
+
+    .cta-section {
+      background: linear-gradient(135deg, #00AA6C 0%, #34E0A1 100%);
+    }
+
+.host-banner {
+      background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+      border-radius: 20px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .host-banner::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 80% 50%, rgba(52, 224, 161, 0.15), transparent 60%);
+    }
+
+    footer {
+      background: #1a1a1a;
+      color: #9a9a9a;
+    }
+
+    #loader {
+      position: fixed;
+      inset: 0;
+      background: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity 0.5s;
+    }
+
+    .loader-bar {
+      width: 220px;
+      height: 4px;
+      background: #e8e8e8;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-top: 20px;
+    }
+
+    .loader-bar::after {
+      content: '';
+      display: block;
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(90deg, #34E0A1, #00AA6C, #34E0A1);
+      animation: load 1.4s infinite;
+    }
+
+    @keyframes load {
+      from {
+        transform: translateX(-100%)
+      }
+
+      to {
+        transform: translateX(200%)
+      }
+    }
+
+    .floating-chat {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      width: 56px;
+      height: 56px;
+      background: linear-gradient(135deg, #00AA6C, #34E0A1);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: default;
+      z-index: 100;
+      box-shadow: 0 8px 24px rgba(0, 170, 108, 0.45);
+      animation: floatBtn 3s ease infinite;
+      transition: 0.25s;
+    }
+
+    .floating-chat:hover {
+      transform: scale(1.1);
+    }
+
+    @keyframes floatBtn {
+
+      0%,
+      100% {
+        transform: translateY(0)
+      }
+
+      50% {
+        transform: translateY(-8px)
+      }
+    }
+
+.search-form-wrap {
+      position: relative;
+      max-width: 42rem;
+      margin: 0 auto 2rem;
+    }
+
+    .live-search-dropdown {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: white;
+      border: 1.5px solid rgba(0, 170, 108, 0.2);
+      border-radius: 0 0 16px 16px;
+      max-height: 360px;
+      overflow-y: auto;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+      z-index: 50;
+      display: none;
+    }
+
+    .live-search-dropdown.show {
+      display: block;
+    }
+
+    .lsd-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 20px;
+      cursor: default;
+      transition: background 0.15s;
+      text-decoration: none;
+      color: #1a1a1a;
+    }
+
+    .lsd-item:hover {
+      background: rgba(0, 170, 108, 0.06);
+    }
+
+    .lsd-item-emoji {
+      font-size: 1.3rem;
+      flex-shrink: 0;
+      width: 32px;
+      text-align: center;
+    }
+
+    .lsd-item-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .lsd-item-name {
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    .lsd-item-meta {
+      font-size: 0.73rem;
+      color: #8a8a8a;
+      font-weight: 500;
+    }
+
+    .lsd-item-type {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 10px;
+      border-radius: 100px;
+      flex-shrink: 0;
+    }
+
+    .lsd-item-type.state {
+      background: rgba(196, 154, 60, 0.12);
+      color: #c49a3c;
+    }
+
+    .lsd-item-type.city {
+      background: rgba(45, 138, 86, 0.12);
+      color: #2d8a56;
+    }
+
+    .lsd-item-type.place {
+      background: rgba(74, 93, 156, 0.12);
+      color: #4a5d9c;
+    }
+
+    .lsd-empty {
+      padding: 24px;
+      text-align: center;
+      color: #8a8a8a;
+      font-size: 0.85rem;
+    }
+
+    .lsd-loading {
+      padding: 20px;
+      text-align: center;
+      color: #00AA6C;
+      font-size: 0.85rem;
+    }
+
+.review-scroll-track {
+      display: flex;
+      gap: 20px;
+      overflow-x: auto;
+      padding: 8px 4px 16px;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .review-scroll-track::-webkit-scrollbar {
+      display: none;
+    }
+
+    .review-card {
+      flex: 0 0 340px;
+      background: white;
+      border: 1.5px solid rgba(0, 0, 0, 0.07);
+      border-radius: 16px;
+      padding: 1.75rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+    }
+
+    .review-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 16px 40px rgba(0, 170, 108, 0.12);
+      border-color: rgba(0, 170, 108, 0.25);
+    }
+
+    .review-card-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .review-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: white;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .review-username {
+      font-weight: 800;
+      color: #1a1a1a;
+      font-size: 0.9rem;
+    }
+
+    .review-location {
+      font-size: 0.75rem;
+      color: #8a8a8a;
+      font-weight: 500;
+    }
+
+    .review-stars {
+      color: #f5a623;
+      margin-bottom: 10px;
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+    }
+
+    .review-text {
+      color: #4a4a4a;
+      font-size: 0.84rem;
+      line-height: 1.7;
+      font-weight: 500;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .review-time {
+      font-size: 0.7rem;
+      color: #b0b0b0;
+      margin-top: 12px;
+      font-weight: 600;
+    }
+
+    .review-quote {
+      position: absolute;
+      top: 14px;
+      right: 18px;
+      font-size: 2.5rem;
+      color: rgba(0, 170, 108, 0.1);
+      font-family: Georgia, serif;
+      line-height: 1;
+    }
+
+    .scroll-btn-wrap {
+      display: flex;
+      gap: 10px;
+    }
+
+    .scroll-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1.5px solid #d4d4d4;
+      background: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: default;
+      transition: all 0.2s;
+      font-size: 1rem;
+      color: #4a4a4a;
+    }
+
+    .scroll-btn:hover {
+      border-color: #00AA6C;
+      color: #00AA6C;
+      background: rgba(0, 170, 108, 0.05);
+    }
+
+    .review-stats-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      background: rgba(52, 224, 161, 0.08);
+      border: 1.5px solid rgba(0, 170, 108, 0.18);
+      border-radius: 100px;
+      padding: 8px 22px;
+      margin-bottom: 14px;
+    }
+
+    .review-stats-pill .rsp-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #00AA6C;
+    }
+
+    .review-stats-pill .rsp-divider {
+      width: 1px;
+      height: 18px;
+      background: rgba(0, 170, 108, 0.2);
+    }
+
+
+
+    /* ── HERO SEARCH FORM on small screens ── */
+    @media (max-width: 520px) {
+      .search-form-wrap .search-wrap { flex-direction: column; gap: 8px; }
+      .search-form-wrap .btn-green { width: 100%; text-align: center; justify-content: center; }
+      .hero-section { padding-top: 40px !important; padding-bottom: 40px !important; }
+    }
+
+    /* ── HOST BANNER mobile stacking ── */
+    @media (max-width: 640px) {
+      .host-banner .flex-wrap { flex-direction: column !important; }
+      .host-banner .flex-wrap > div:last-child { width: 100% !important; }
+      .host-banner .flex-wrap > div:last-child a { width: 100%; text-align: center; display: block; }
+    }
+
+    /* ── FOOTER mobile ── */
+    @media (max-width: 640px) {
+      .cta-section > div > div { flex-direction: column !important; }
+      .cta-section > div > div > button { width: 100% !important; }
+    }
+  </style>
+  <link rel="stylesheet" href="/stylesheet/cursor.css" />
+  <link rel="stylesheet" href="/stylesheet/global.css" />
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet"/>
+  <style>
+    html { scroll-behavior: smooth; }
+
+    /* Hero two-column side cards */
+    .hero-side { display:flex;flex-direction:column;gap:14px;width:300px;flex-shrink:0 }
+    @media(max-width:1023px){ .hero-side { display:none } }
+    .hero-side-card {
+      background:white;border:1.5px solid rgba(0,170,108,0.12);border-radius:16px;
+      padding:16px 20px;box-shadow:0 8px 24px rgba(0,0,0,0.07);
+      display:flex;align-items:center;gap:14px;
+      transition:transform 0.25s,box-shadow 0.25s;
+    }
+    .hero-side-card:hover { transform:translateY(-4px);box-shadow:0 16px 36px rgba(0,170,108,0.13) }
+    .hero-side-icon {
+      width:46px;height:46px;border-radius:14px;
+      display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;
+    }
+
+    /* Stat card top accent */
+    .stat-card { position:relative;overflow:hidden }
+    .stat-card::before {
+      content:'';position:absolute;top:0;left:0;right:0;height:3px;
+      background:linear-gradient(90deg,#00AA6C,#34E0A1);border-radius:3px 3px 0 0;
+    }
+
+    /* Section label badge */
+    .sec-label {
+      display:inline-flex;align-items:center;gap:6px;
+      background:rgba(52,224,161,0.1);border:1.5px solid rgba(0,170,108,0.2);
+      border-radius:100px;padding:5px 16px;font-size:0.75rem;font-weight:800;
+      color:#00AA6C;margin-bottom:14px;letter-spacing:0.05em;text-transform:uppercase;
+    }
+
+    /* Feature card improved */
+    .feature-card { border-top:3px solid transparent;transition:all 0.3s cubic-bezier(0.4,0,0.2,1) }
+    .feature-card:hover { border-top-color:#34E0A1 }
+
+    /* How it works connector */
+    .step-number {
+      width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#00AA6C,#34E0A1);
+      color:white;font-weight:900;font-size:0.9rem;
+      display:flex;align-items:center;justify-content:center;
+      margin:0 auto 1rem;box-shadow:0 4px 14px rgba(0,170,108,0.35);
+    }
+
+    /* Improved CTA section */
+    .cta-section {
+      background:linear-gradient(135deg,#00AA6C 0%,#1a8a5a 50%,#34E0A1 100%);
+      position:relative;overflow:hidden;
+    }
+    .cta-section::before {
+      content:'';position:absolute;inset:0;
+      background:radial-gradient(ellipse at 20% 50%,rgba(255,255,255,0.08) 0%,transparent 60%),
+                 radial-gradient(ellipse at 80% 50%,rgba(255,255,255,0.06) 0%,transparent 60%);
+    }
+
+    /* Navbar scroll shadow */
+    .navbar.scrolled { box-shadow:0 2px 20px rgba(0,0,0,0.1) }
+
+    /* Footer link hover */
+    footer a { color:#9a9a9a;text-decoration:none;transition:color 0.2s }
+    footer a:hover { color:#34E0A1 }
+    /* ── CUSTOM ANIMATED HAMBURGER MENU BUTTON ── */
+    .tq-menu-btn {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      width: 38px;
+      height: 38px;
+      padding: 11px 9px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 10px;
+      cursor: pointer;
+      z-index: 101;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: var(--shadow-sm);
+    }
+    .tq-menu-btn:hover {
+      border-color: var(--accent);
+      background: rgba(0, 170, 108, 0.05);
+      box-shadow: 0 4px 12px rgba(0, 170, 108, 0.15);
+      transform: scale(1.05);
+    }
+    .tq-menu-btn .line {
+      display: block;
+      width: 100%;
+      height: 2px;
+      background-color: var(--text-secondary);
+      border-radius: 2px;
+      transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease;
+    }
+    .tq-menu-btn:hover .line {
+      background-color: var(--accent);
+    }
+    .tq-menu-btn.active .line-1 {
+      transform: translateY(5px) rotate(45deg);
+    }
+    .tq-menu-btn.active .line-2 {
+      opacity: 0;
+    }
+    .tq-menu-btn.active .line-3 {
+      transform: translateY(-5px) rotate(-45deg);
+    }
+    [data-theme="dark"] .tq-menu-btn {
+      background: var(--bg-card);
+      border-color: rgba(52,224,161,0.2);
+    }
+    [data-theme="dark"] .tq-menu-btn:hover {
+      border-color: var(--accent-soft);
+      box-shadow: 0 4px 12px rgba(52,224,161,0.18);
+    }
+  </style>
+
+  <style>
+    /* ============================================================
+       RESPONSIVE OVERRIDES + ADVANCED ANIMATIONS
+       ============================================================ */
+
+    /* ---------- Hero row: responsive flex ---------- */
+    .hero-row { display: flex; align-items: center; gap: 4rem; }
+    @media (max-width: 1023px) {
+      .hero-row { flex-direction: column; gap: 2.5rem; }
+    }
+
+    /* Show hero side cards as horizontal scroll on tablet, hide on tiny mobile */
+    @media (max-width: 1023px) {
+      .hero-side {
+        display: flex !important;
+        flex-direction: row;
+        gap: 12px;
+        width: calc(100% + 2rem);
+        margin-left: -1rem;
+        margin-right: -1rem;
+        padding-left: 1rem;
+        padding-right: 1rem;
+        overflow-x: auto;
+        padding-top: 4px;
+        padding-bottom: 12px;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+      }
+      .hero-side::-webkit-scrollbar { display: none; }
+      .hero-side-card {
+        flex: 0 0 auto;
+        min-width: 220px;
+      }
+    }
+    @media (max-width: 480px) {
+      .hero-side-card { min-width: 200px; padding: 14px 16px; }
+      .hero-stat-number { font-size: 1.25rem !important; }
+      .hero-stat-title { font-size: 0.85rem !important; }
+    }
+    @media (min-width: 1024px) {
+      .search-form-wrap {
+        margin-left: 0;
+        margin-right: auto;
+      }
+    }
+
+    /* ---------- Section padding scales down on mobile ---------- */
+    @media (max-width: 768px) {
+      section { padding-left: 1rem !important; padding-right: 1rem !important; }
+      .py-20 { padding-top: 3rem !important; padding-bottom: 3rem !important; }
+      .py-28 { padding-top: 3.5rem !important; padding-bottom: 3.5rem !important; }
+      .py-16 { padding-top: 2.5rem !important; padding-bottom: 2.5rem !important; }
+      .py-12 { padding-top: 2rem !important; padding-bottom: 2rem !important; }
+    }
+
+    /* ---------- Single column feature grid on small phones ---------- */
+    @media (max-width: 520px) {
+      .feature-card { padding: 1.5rem !important; }
+      .stat-card { padding: 1.1rem 0.8rem !important; }
+      .stat-card .text-3xl { font-size: 1.5rem !important; }
+    }
+
+    /* ---------- Host banner stacks cleanly ---------- */
+    @media (max-width: 768px) {
+      .host-banner { padding: 2rem 1.5rem !important; }
+      .host-banner > div { flex-direction: column !important; align-items: flex-start !important; }
+      .host-banner > div > div:last-child { width: 100%; }
+      .host-banner > div > div:last-child a { width: 100%; }
+      .host-banner > div > div:last-child button { width: 100%; }
+    }
+
+    /* ---------- Review cards full-width feel on phones ---------- */
+    @media (max-width: 520px) {
+      .review-card { flex: 0 0 86vw !important; padding: 1.25rem !important; }
+    }
+
+    /* ---------- Footer collapses neatly ---------- */
+    @media (max-width: 768px) {
+      footer { padding: 40px 20px 24px !important; }
+      footer .grid { gap: 28px !important; }
+    }
+
+    /* ---------- Floating chat button: don't crowd mobile thumb zone ---------- */
+    @media (max-width: 520px) {
+      #chat-bubble { bottom: 1rem !important; right: 1rem !important; width: 52px !important; height: 52px !important; }
+      #back-to-top { right: 1rem !important; bottom: 5rem !important; }
+    }
+
+    /* ============================================================
+       ADVANCED ANIMATIONS
+       ============================================================ */
+
+    /* Animated gradient text */
+    .green-text {
+      background-size: 200% 200%;
+      animation: gradientShift 6s ease-in-out infinite;
+    }
+    @keyframes gradientShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    /* Hero blob backgrounds */
+    .hero-section { position: relative; overflow: hidden; }
+    .hero-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: 0.55;
+      z-index: 0;
+      pointer-events: none;
+      animation: blobFloat 14s ease-in-out infinite;
+    }
+    .hero-blob.b1 { width: 380px; height: 380px; background: #34E0A1; top: -120px; left: -120px; }
+    .hero-blob.b2 { width: 320px; height: 320px; background: #4facfe; bottom: -100px; right: -100px; animation-delay: -5s; }
+    .hero-blob.b3 { width: 240px; height: 240px; background: #f093fb; top: 40%; right: 30%; opacity: 0.25; animation-delay: -9s; }
+    @keyframes blobFloat {
+      0%, 100% { transform: translate(0,0) scale(1); }
+      33% { transform: translate(40px,-30px) scale(1.08); }
+      66% { transform: translate(-30px,30px) scale(0.95); }
+    }
+    .hero-section > div { position: relative; z-index: 1; }
+
+    /* Button shimmer on hover */
+    .btn-green { position: relative; overflow: hidden; }
+    .btn-green::after {
+      content: '';
+      position: absolute; top: 0; left: -120%;
+      width: 60%; height: 100%;
+      background: linear-gradient(120deg, transparent, rgba(255,255,255,0.55), transparent);
+      transform: skewX(-20deg);
+      transition: left 0.6s ease;
+    }
+    .btn-green:hover::after { left: 130%; }
+
+    /* Card lift uses a smoother spring */
+    .feature-card, .exp-card, .stat-card, .review-card, .test-card, .hero-side-card {
+      transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  box-shadow 0.35s ease,
+                  border-color 0.35s ease;
+    }
+
+    /* Pop tags subtle float on hover */
+    .pop-tag { transition: all 0.25s cubic-bezier(0.34,1.56,0.64,1); }
+    .pop-tag:hover { transform: translateY(-2px) scale(1.04); }
+
+    /* Step number pulse */
+    .step-number {
+      position: relative;
+    }
+    .step-number::before {
+      content: '';
+      position: absolute; inset: -6px;
+      border-radius: 50%;
+      border: 2px solid rgba(0,170,108,0.35);
+      animation: pulseRing 2.4s ease-out infinite;
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.85); opacity: 0.9; }
+      80% { transform: scale(1.4); opacity: 0; }
+      100% { transform: scale(1.4); opacity: 0; }
+    }
+
+    /* Section label badge gentle bob */
+    .sec-label { animation: badgeBob 4s ease-in-out infinite; }
+    @keyframes badgeBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+
+    /* Reveal-on-scroll (vanilla, no AOS dependency for fallback) */
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.34,1.56,0.64,1); }
+    .reveal.in { opacity: 1; transform: translateY(0); }
+
+    /* Back-to-top button */
+    #back-to-top {
+      position: fixed;
+      bottom: 6rem;
+      right: 2rem;
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      background: white;
+      border: 1.5px solid rgba(0,170,108,0.3);
+      color: #00AA6C;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 6px 18px rgba(0,170,108,0.2);
+      cursor: pointer;
+      opacity: 0; pointer-events: none;
+      transform: translateY(12px);
+      transition: opacity 0.3s ease, transform 0.3s ease, background 0.2s ease;
+      z-index: 90;
+    }
+    #back-to-top.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
+    #back-to-top:hover { background: #00AA6C; color: white; }
+
+    /* Smooth image zoom on hover for destination/experience cards (already exists, just refine) */
+    .exp-card img { will-change: transform; }
+
+    /* Subtle floating for hero side icons */
+    .hero-side-icon { animation: gentleFloat 5s ease-in-out infinite; }
+    .hero-side-card:nth-child(2) .hero-side-icon { animation-delay: -1.5s; }
+    .hero-side-card:nth-child(3) .hero-side-icon { animation-delay: -3s; }
+    .hero-side-card:nth-child(4) .hero-side-icon { animation-delay: -4.5s; }
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    /* Search input touch-friendly */
+    @media (max-width: 520px) {
+      #heroSearchInput { font-size: 1rem !important; padding: 14px 16px !important; }
+      .btn-green { padding: 14px 20px !important; font-size: 0.95rem !important; }
+    }
+
+    /* Mobile menu polish */
+    #homeMobileMenu { animation: menuSlide 0.25s ease-out; }
+    @keyframes menuSlide {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Broken-image graceful fallback for destination/experience cards.
+       The wrapper already has a green gradient; this overlays the state emoji. */
+    .dest-img-wrap.img-fallback,
+    .exp-img-wrap.img-fallback {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .dest-img-wrap.img-fallback::after,
+    .exp-img-wrap.img-fallback::after {
+      content: attr(data-emoji);
+      font-size: 4rem;
+      filter: drop-shadow(0 4px 10px rgba(0,0,0,0.18));
+      animation: fallbackPop 0.5s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    @keyframes fallbackPop {
+      from { opacity: 0; transform: scale(0.6); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* ============================================================
+       DARK THEME OVERRIDES — cover class-based + inline styles
+       ============================================================ */
+
+    /* Card surfaces */
+    [data-theme="dark"] .feature-card,
+    [data-theme="dark"] .exp-card,
+    [data-theme="dark"] .stat-card,
+    [data-theme="dark"] .dest-card,
+    [data-theme="dark"] .review-card,
+    [data-theme="dark"] .test-card,
+    [data-theme="dark"] .search-wrap,
+    [data-theme="dark"] .hero-side-card,
+    [data-theme="dark"] .pop-tag {
+      background: var(--bg-card) !important;
+      border-color: var(--border) !important;
+      color: var(--text);
+    }
+
+    /* Hero section gets a deep gradient */
+    [data-theme="dark"] .hero-section {
+      background: linear-gradient(160deg, var(--bg-hero-from) 0%, var(--bg-hero-mid) 55%, var(--bg-hero-to) 100%) !important;
+      border-bottom-color: rgba(52,224,161,0.15) !important;
+    }
+    [data-theme="dark"] .hero-blob.b1 { background: #00AA6C; opacity: 0.32; }
+    [data-theme="dark"] .hero-blob.b2 { background: #2563eb; opacity: 0.28; }
+    [data-theme="dark"] .hero-blob.b3 { background: #a855f7; opacity: 0.18; }
+
+    /* Inline white / off-white backgrounds — keep sections readable */
+    [data-theme="dark"] [style*="background:#ffffff"],
+    [data-theme="dark"] [style*="background:#fff"],
+    [data-theme="dark"] [style*="background:white"],
+    [data-theme="dark"] [style*="background: white"],
+    [data-theme="dark"] [style*="background:#f7f8fa"] {
+      background: var(--bg-section) !important;
+    }
+    [data-theme="dark"] section[style*="background:#f7f8fa"],
+    [data-theme="dark"] section[style*="background:#ffffff"] {
+      background: var(--bg-section-alt) !important;
+    }
+    /* Tint section that uses the soft green gradient */
+    [data-theme="dark"] section[style*="background:linear-gradient(160deg,#f0fdf8"] {
+      background: linear-gradient(160deg, var(--bg-section-alt), var(--bg-section), var(--bg-section-alt)) !important;
+    }
+
+    /* Inline text colors */
+    [data-theme="dark"] [style*="color:#1a1a1a"] { color: var(--text) !important; }
+    [data-theme="dark"] [style*="color:#4a4a4a"] { color: var(--text-secondary) !important; }
+    [data-theme="dark"] [style*="color:#8a8a8a"] { color: var(--text-muted) !important; }
+    [data-theme="dark"] [style*="color:#b0b0b0"] { color: var(--text-faint) !important; }
+
+    /* Search input text in dark mode */
+    [data-theme="dark"] .search-input,
+    [data-theme="dark"] #heroSearchInput {
+      color: var(--text) !important;
+      background: transparent !important;
+    }
+    [data-theme="dark"] .search-input::placeholder,
+    [data-theme="dark"] #heroSearchInput::placeholder {
+      color: var(--text-faint);
+    }
+
+    /* Loader background follows theme */
+    [data-theme="dark"] #loader { background: var(--bg) !important; }
+
+    /* Live-search dropdown in dark */
+    [data-theme="dark"] .live-search-dropdown {
+      background: var(--bg-card) !important;
+      border-color: var(--border-strong) !important;
+    }
+    [data-theme="dark"] .lsd-item { color: var(--text) !important; }
+    [data-theme="dark"] .lsd-item:hover { background: rgba(0,170,108,0.12) !important; }
+    [data-theme="dark"] .lsd-item-meta { color: var(--text-muted) !important; }
+    [data-theme="dark"] .lsd-empty,
+    [data-theme="dark"] .lsd-loading { color: var(--text-muted) !important; }
+
+    /* Chat panel in dark mode */
+    [data-theme="dark"] #chat-panel { background: var(--bg-card) !important; border-color: var(--border) !important; }
+    [data-theme="dark"] #chat-messages { background: var(--bg-section-alt) !important; }
+    [data-theme="dark"] .msg-bubble:not(.msg.user .msg-bubble),
+    [data-theme="dark"] .msg.bot .msg-bubble {
+      background: var(--bg-card) !important;
+      color: var(--text) !important;
+      border-color: var(--border) !important;
+    }
+    [data-theme="dark"] #chat-input {
+      background: var(--bg-section-alt) !important;
+      color: var(--text) !important;
+      border-color: var(--border-strong) !important;
+    }
+    [data-theme="dark"] #chat-input::placeholder { color: var(--text-faint) !important; }
+    [data-theme="dark"] #chat-suggestions { background: var(--bg-section-alt) !important; border-color: var(--border) !important; }
+    [data-theme="dark"] .sugg-chip { background: var(--bg-card) !important; color: var(--accent-soft) !important; border-color: rgba(52,224,161,0.35) !important; }
+    [data-theme="dark"] #chat-input-area { background: var(--bg-card) !important; border-color: var(--border) !important; }
+    [data-theme="dark"] #chat-char-count { background: var(--bg-card) !important; color: var(--text-faint) !important; }
+
+    /* Scroll-button (review carousel) */
+    [data-theme="dark"] .scroll-btn { background: var(--bg-card) !important; color: var(--text-secondary) !important; border-color: var(--border-strong) !important; }
+    [data-theme="dark"] .scroll-btn:hover { color: var(--accent-soft) !important; border-color: var(--accent-soft) !important; }
+
+    /* Greeting pill, badges, host-banner already dark — leave them */
+    [data-theme="dark"] .review-quote { color: rgba(52,224,161,0.18) !important; }
+
+    /* Mobile menu panel */
+    [data-theme="dark"] #homeMobileMenu { border-top-color: var(--border) !important; }
+    [data-theme="dark"] #homeMobileMenu a { color: var(--text) !important; }
+
+    /* Dashed empty-state cards */
+    [data-theme="dark"] [style*="border:1.5px dashed"] {
+      background: var(--bg-card) !important;
+      border-color: var(--border-strong) !important;
+    }
+
+    /* Theme toggle button */
+    .theme-toggle {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 38px; height: 38px; border-radius: 50%;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-strong);
+      color: var(--text-secondary);
+      cursor: pointer; flex-shrink: 0;
+      transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1),
+                  background 0.3s ease, color 0.3s ease, border-color 0.3s ease,
+                  box-shadow 0.3s ease;
+      box-shadow: var(--shadow-sm);
+      position: relative; overflow: hidden;
+    }
+    .theme-toggle:hover {
+      transform: rotate(20deg) scale(1.08);
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: 0 6px 18px rgba(0,170,108,0.25);
+    }
+    .theme-toggle svg { width: 18px; height: 18px; transition: transform 0.5s cubic-bezier(0.34,1.56,0.64,1); }
+    .theme-toggle .sun-ic  { display: block; }
+    .theme-toggle .moon-ic { display: none; }
+    [data-theme="dark"] .theme-toggle .sun-ic  { display: none; }
+    [data-theme="dark"] .theme-toggle .moon-ic { display: block; }
+    [data-theme="dark"] .theme-toggle { background: var(--bg-card); color: #ffd166; border-color: rgba(255,209,102,0.3); }
+    [data-theme="dark"] .theme-toggle:hover { color: #ffd166; box-shadow: 0 6px 18px rgba(255,209,102,0.25); }
+
+    /* Brand text contrast tweak */
+    [data-theme="dark"] .navbar a[href="/home"] span:first-child { color: var(--text) !important; }
+
+    /* Honor reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+      }
+    }
+
+    /* ============================================================
+       UI POLISH — richer hero, glow CTA, brand pulse, nav refine
+       ============================================================ */
+
+    /* Soft mesh gradient overlay on hero to give the blobs more depth */
+    .hero-section::after {
+      content: '';
+      position: absolute; inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse at 15% 25%, rgba(52,224,161,0.10), transparent 55%),
+        radial-gradient(ellipse at 85% 30%, rgba(102,126,234,0.07), transparent 55%),
+        radial-gradient(ellipse at 50% 100%, rgba(240,147,251,0.06), transparent 60%);
+    }
+    [data-theme="dark"] .hero-section::after {
+      background:
+        radial-gradient(ellipse at 15% 25%, rgba(52,224,161,0.18), transparent 55%),
+        radial-gradient(ellipse at 85% 30%, rgba(102,126,234,0.14), transparent 55%),
+        radial-gradient(ellipse at 50% 100%, rgba(168,85,247,0.10), transparent 60%);
+    }
+
+    /* Make the primary CTA glow subtly + pulse */
+    .btn-green {
+      position: relative;
+      box-shadow: 0 4px 14px rgba(52,224,161,0.38), 0 0 0 0 rgba(52,224,161,0.45);
+      animation: ctaGlow 3.2s ease-in-out infinite;
+    }
+    @keyframes ctaGlow {
+      0%, 100% { box-shadow: 0 4px 14px rgba(52,224,161,0.38), 0 0 0 0 rgba(52,224,161,0); }
+      50%      { box-shadow: 0 4px 18px rgba(52,224,161,0.55), 0 0 0 6px rgba(52,224,161,0.08); }
+    }
+    [data-theme="dark"] .btn-green {
+      color: #0a1e15;
+    }
+
+    /* Brand logo soft pulse */
+    .navbar a[href="/home"] > div:first-child {
+      animation: brandPulse 4s ease-in-out infinite;
+    }
+    @keyframes brandPulse {
+      0%, 100% { box-shadow: 0 2px 8px rgba(52,224,161,0.35); }
+      50%      { box-shadow: 0 4px 18px rgba(52,224,161,0.55); }
+    }
+
+
+
+    /* Section labels glow softly */
+    .sec-label {
+      position: relative;
+      box-shadow: 0 0 0 0 rgba(52,224,161,0);
+      transition: box-shadow 0.3s ease;
+    }
+    .sec-label:hover { box-shadow: 0 4px 16px rgba(52,224,161,0.25); }
+
+    /* Stat cards subtle inner gradient on hover */
+    .stat-card { background-image: linear-gradient(180deg, transparent, transparent); transition: background-image 0.35s ease, transform 0.35s ease, box-shadow 0.35s ease; }
+    .stat-card:hover { background-image: linear-gradient(180deg, rgba(52,224,161,0.05), transparent); }
+
+    /* Card image hover-zoom feels smoother */
+    .exp-card img, .dest-card img {
+      will-change: transform;
+      transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    /* Theme toggle accessible focus ring */
+    .theme-toggle:focus-visible,
+    #themeToggleMobile:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Footer & dark elements stay punchy in dark mode (no change), but in light keep them */
+    [data-theme="dark"] footer {
+      background: #060a0e !important;
+      border-top: 1px solid rgba(255,255,255,0.04);
+    }
+
+    /* Make the Tailwind utility classes that hardcode gray text legible in dark */
+    [data-theme="dark"] .text-gray-600,
+    [data-theme="dark"] .text-gray-500,
+    [data-theme="dark"] .text-gray-400 { color: var(--text-muted) !important; }
+    [data-theme="dark"] .text-gray-700,
+    [data-theme="dark"] .text-gray-800 { color: var(--text) !important; }
+    [data-theme="dark"] .bg-white { background: var(--bg-card) !important; }
+    [data-theme="dark"] .border-gray-100,
+    [data-theme="dark"] .border-gray-200 { border-color: var(--border) !important; }
+  </style>
+</head>
+
+<body>
+
+<div id="loader">
+    <div style="text-align:center">
+      <div
+        style="font-size:2.2rem;font-weight:900;background:linear-gradient(135deg,#00AA6C,#34E0A1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">
+        🦉 TripQuest
+      </div>
+      <div class="loader-bar"></div>
+    </div>
+  </div>
+
+<div class="dot-bg"></div>
+
+<header class="navbar">
+    <nav class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+
+<a href="/home" class="flex items-center gap-2 no-underline">
+        <div
+          style="width:36px;height:36px;background:#34E0A1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 2px 8px rgba(52,224,161,.35)">
+          🦉</div>
+        <span style="font-size:1.2rem;font-weight:900;color:#1a1a1a;letter-spacing:-0.02em">Trip<span
+            style="color:#00AA6C">Quest</span></span>
+      </a>
+
+<ul class="hidden lg:flex gap-2 text-sm list-none" style="font-weight:700; align-items: center;">
+        <li class="nav-link active" onclick="window.location.href='/home'">Home</li>
+        <li class="nav-link" onclick="window.location.href='/explore'">Places</li>
+        <li class="nav-link" onclick="window.location.href='/experiences'">Experiences</li>
+        <li class="nav-link" onclick="window.location.href='/marketplace'">Marketplace</li>
+        <li class="nav-link" onclick="window.location.href='/guides'">Hire Guide</li>
+      </ul>
+
+<div class="flex items-center gap-3">
+
+        <button id="themeToggle" class="theme-toggle" type="button" aria-label="Toggle theme" title="Toggle light/dark mode">
+          <svg class="sun-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+          <svg class="moon-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+
+        <% if (typeof user !=='undefined' && user) { %>
+
+<span class="greeting-pill hidden md:inline-flex">
+            👋 Hey, <%= user.name.split(' ')[0] %>!
+        </span>
+
+        <a href="/profile" class="avatar" title="Go to Profile">
+          <%= user.name.charAt(0).toUpperCase() %>
+        </a>
+
+        <a href="/profile" class="btn-profile hidden md:inline-flex">
+          👤 Profile
+        </a>
+
+<% if (typeof userRole !== ' undefined' && userRole==='host' ) { %>
+              <a href="/host/dashboard" class="btn-profile hidden md:inline-flex"
+                style="border-color:rgba(52,224,161,0.5);color:#00AA6C">
+                🏡 My Experiences
+              </a>
+              <% } %>
+
+                <a href="/logout" class="btn-logout">Logout</a>
+
+                <% } else { %>
+
+<a href="/login" style="font-size:0.85rem;font-weight:800;color:#00AA6C;text-decoration:none">Sign
+                    In</a>
+                  <a href="/register">
+                    <button class="btn-green px-5 py-2 text-sm">Get Started</button>
+                  </a>
+
+                  <% } %>
+
+      <button id="homeMenuBtn" class="tq-menu-btn" aria-label="Open menu">
+        <span class="line line-1"></span>
+        <span class="line line-2"></span>
+        <span class="line line-3"></span>
+      </button>
+    </div>
+    </nav>
+
+    <div id="homeMobileMenu" style="display:none;padding:8px 24px 20px;border-top:1px solid rgba(0,0,0,0.07)">
+      <nav style="display:flex;flex-direction:column;gap:2px;margin-bottom:12px">
+        <a href="/home" style="display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;color:#1a1a1a;font-weight:700;text-decoration:none;font-size:0.92rem" onmouseover="this.style.background='rgba(0,170,108,0.07)'" onmouseout="this.style.background='transparent'">🏠 Home</a>
+        <a href="/explore" style="display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;color:#1a1a1a;font-weight:700;text-decoration:none;font-size:0.92rem" onmouseover="this.style.background='rgba(0,170,108,0.07)'" onmouseout="this.style.background='transparent'">🗺️ Explore</a>
+        <a href="/experiences" style="display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;color:#1a1a1a;font-weight:700;text-decoration:none;font-size:0.92rem" onmouseover="this.style.background='rgba(0,170,108,0.07)'" onmouseout="this.style.background='transparent'">🌿 Experiences</a>
+        <a href="/guides" style="display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;color:#1a1a1a;font-weight:700;text-decoration:none;font-size:0.92rem" onmouseover="this.style.background='rgba(0,170,108,0.07)'" onmouseout="this.style.background='transparent'">🧭 Local Guides</a>
+        <a href="/budget" style="display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;color:#1a1a1a;font-weight:700;text-decoration:none;font-size:0.92rem" onmouseover="this.style.background='rgba(0,170,108,0.07)'" onmouseout="this.style.background='transparent'">💰 Budget Planner</a>
+        <% if (typeof user !== 'undefined' && user) { %>
+          <a href="/wishlist" style="display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;color:#1a1a1a;font-weight:700;text-decoration:none;font-size:0.92rem" onmouseover="this.style.background='rgba(0,170,108,0.07)'" onmouseout="this.style.background='transparent'">❤️ Wishlist</a>
+        <% } %>
+        <a href="/marketplace" style="display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;color:#1a1a1a;font-weight:700;text-decoration:none;font-size:0.92rem" onmouseover="this.style.background='rgba(0,170,108,0.07)'" onmouseout="this.style.background='transparent'">🛒 Marketplace</a>
+        <a href="/reviews" style="display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;color:#1a1a1a;font-weight:700;text-decoration:none;font-size:0.92rem" onmouseover="this.style.background='rgba(0,170,108,0.07)'" onmouseout="this.style.background='transparent'">⭐ Reviews</a>
+        <a href="/about" style="display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;color:#1a1a1a;font-weight:700;text-decoration:none;font-size:0.92rem" onmouseover="this.style.background='rgba(0,170,108,0.07)'" onmouseout="this.style.background='transparent'">ℹ️ About</a>
+        <% if (typeof user !== 'undefined' && user && user.role === 'admin') { %>
+          <a href="/admin/marketplace" style="display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;color:#f59e0b;font-weight:700;text-decoration:none;font-size:0.92rem">🛡️ Admin Panel</a>
+        <% } %>
+      </nav>
+      <% if (typeof user !=='undefined' && user) { %>
+        <div style="padding-top:12px;border-top:1px solid rgba(0,0,0,0.07);display:flex;flex-direction:column;gap:8px">
+          <a href="/profile" style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;color:#1a1a1a;font-weight:700;text-decoration:none;font-size:0.92rem;background:rgba(0,170,108,0.08);border:1.5px solid rgba(0,170,108,0.15)">
+            <span style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#34E0A1,#00AA6C);display:flex;align-items:center;justify-content:center;color:white;font-weight:900;font-size:0.85rem;flex-shrink:0"><%= user.name.charAt(0).toUpperCase() %></span>
+            My Profile
+          </a>
+          <% if (typeof userRole !== 'undefined' && userRole==='host') { %>
+            <a href="/host/dashboard" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border-radius:10px;color:#00AA6C;font-weight:800;text-decoration:none;font-size:0.9rem;border:1.5px solid rgba(0,170,108,0.3)">🏡 My Experiences</a>
+          <% } %>
+          <a href="/logout" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border-radius:10px;color:#e05252;font-weight:800;text-decoration:none;font-size:0.9rem;border:1.5px solid rgba(224,82,82,0.2)">🚪 Logout</a>
+        </div>
+      <% } else { %>
+        <div style="padding-top:12px;border-top:1px solid rgba(0,0,0,0.07);display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <a href="/login" style="display:flex;align-items:center;justify-content:center;padding:12px 16px;border-radius:10px;color:#00AA6C;font-weight:800;text-decoration:none;font-size:0.9rem;border:1.5px solid rgba(0,170,108,0.3)">Sign In</a>
+          <a href="/register" style="display:flex;align-items:center;justify-content:center;padding:12px 16px;border-radius:10px;background:#34E0A1;color:#1a1a1a;font-weight:800;text-decoration:none;font-size:0.9rem">Get Started</a>
+        </div>
+      <% } %>
+
+      <button id="themeToggleMobile" type="button" style="margin-top:12px;width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:11px 14px;border-radius:10px;background:transparent;border:1.5px solid rgba(0,170,108,0.25);color:#00AA6C;font-weight:800;font-size:0.9rem;font-family:'Nunito',sans-serif;cursor:pointer">
+        <svg id="themeToggleMobileIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+        </svg>
+        <span id="themeToggleMobileLabel">Switch to Dark Mode</span>
+      </button>
+    </div>
+  </header>
+
+<section class="hero-section py-20 px-6">
+    <span class="hero-blob b1" aria-hidden="true"></span>
+    <span class="hero-blob b2" aria-hidden="true"></span>
+    <span class="hero-blob b3" aria-hidden="true"></span>
+    <div class="max-w-6xl mx-auto hero-row">
+    <div class="text-center lg:text-left" style="flex:1;min-width:0" data-aos="fade-up">
+
+      <% if (typeof user !=='undefined' && user) { %>
+        <div
+          style="display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,rgba(52,224,161,0.15),rgba(0,170,108,0.08));border:1.5px solid rgba(0,170,108,0.25);border-radius:100px;padding:8px 22px;font-size:0.88rem;font-weight:800;color:#00AA6C;margin-bottom:28px;box-shadow:0 2px 12px rgba(0,170,108,0.12)">
+          🌍 Welcome back, <span style="color:#1a1a1a;margin-left:3px">
+            <%=
+              user.name.split(' ')[0] %></span>! Ready to explore?
+    </div>
+    <% } %>
+
+    <h1 style="font-size:clamp(2.2rem,5vw,3.8rem);font-weight:900;line-height:1.15;letter-spacing:-0.03em;color:#1a1a1a;margin-bottom:20px">
+      Discover <span class="green-text">Authentic Cultural</span><br class="hidden lg:inline"/>Experiences Worldwide
+    </h1>
+    <p class="mx-auto lg:mx-0 mb-9" style="font-size:1.1rem;color:#8a8a8a;max-width:600px;line-height:1.7;font-weight:500">
+      Explore hidden gems, connect with local traditions, and plan unforgettable journeys with personalized travel recommendations.
+    </p>
+
+<div class="search-form-wrap lg:ml-0 lg:mr-auto">
+      <form action="/search" method="get" class="search-wrap flex gap-3 p-3" id="heroSearchForm" autocomplete="off">
+        <input name="q" id="heroSearchInput" class="search-input flex-1 px-5 py-3 text-sm font-semibold" style="font-family:'Nunito',sans-serif;font-weight:600;color:#1a1a1a;font-size:0.92rem"
+              placeholder="Search cities, states, places across India..." />
+            <button type="submit" class="btn-green px-8 py-3 text-sm">Search</button>
+            </form>
+            
+            <div class="live-search-dropdown" id="liveSearchDropdown"></div>
+        </div>
+
+<div class="flex flex-wrap justify-center lg:justify-start gap-2 text-sm">
+          <span style="font-size:0.8rem;font-weight:700;color:#8a8a8a;line-height:2rem">Popular:</span>
+          <a href="/search?q=Jaipur" class="pop-tag" style="text-decoration:none">Jaipur 🏰</a>
+          <a href="/search?q=Goa" class="pop-tag" style="text-decoration:none">Goa 🌊</a>
+          <a href="/search?q=Manali" class="pop-tag" style="text-decoration:none">Manali 🏔️</a>
+          <a href="/search?q=Varanasi" class="pop-tag" style="text-decoration:none">Varanasi 🕌</a>
+          <a href="/search?q=Kerala" class="pop-tag" style="text-decoration:none">Kerala 🌴</a>
+        </div>
+    </div><!-- end hero left col -->
+
+    <div class="hero-side" data-aos="fade-left" data-aos-delay="200">
+      <div class="hero-side-card">
+        <div class="hero-side-icon" style="background:linear-gradient(135deg,rgba(52,224,161,0.15),rgba(0,170,108,0.08));border:1.5px solid rgba(0,170,108,0.2)">⭐</div>
+        <div>
+          <div class="hero-stat-number" style="font-size:1.5rem;font-weight:900;color:#1a1a1a;line-height:1"><%= (typeof reviewStats !== 'undefined' && reviewStats.avgRating && reviewStats.avgRating !== '0.0') ? reviewStats.avgRating : '4.8' %></div>
+          <div style="font-size:0.75rem;color:#8a8a8a;font-weight:600;margin-top:2px">Average Rating</div>
+          <div style="font-size:0.7rem;color:#00AA6C;font-weight:700;margin-top:1px"><%= (typeof reviewStats !== 'undefined' && reviewStats.totalReviews) ? reviewStats.totalReviews : '0' %> traveller reviews</div>
+        </div>
+      </div>
+      <div class="hero-side-card">
+        <div class="hero-side-icon" style="background:linear-gradient(135deg,rgba(102,126,234,0.12),rgba(118,75,162,0.08));border:1.5px solid rgba(102,126,234,0.2)">🤖</div>
+        <div>
+          <div class="hero-stat-title" style="font-size:0.95rem;font-weight:800;color:#1a1a1a">AI Travel Assistant</div>
+          <div style="font-size:0.74rem;color:#8a8a8a;font-weight:500;margin-top:3px">Plan your perfect trip in seconds</div>
+        </div>
+      </div>
+      <div class="hero-side-card">
+        <div class="hero-side-icon" style="background:linear-gradient(135deg,rgba(245,166,35,0.12),rgba(212,168,71,0.08));border:1.5px solid rgba(245,166,35,0.2)">🗺️</div>
+        <div>
+          <div class="hero-stat-number" style="font-size:1.5rem;font-weight:900;color:#1a1a1a;line-height:1"><%= typeof totalDestinations !== 'undefined' ? totalDestinations : '32' %>+</div>
+          <div style="font-size:0.75rem;color:#8a8a8a;font-weight:600;margin-top:2px">States & Territories</div>
+          <div style="font-size:0.7rem;color:#00AA6C;font-weight:700;margin-top:1px">Across India</div>
+        </div>
+      </div>
+      <div class="hero-side-card">
+        <div class="hero-side-icon" style="background:linear-gradient(135deg,rgba(240,93,251,0.1),rgba(245,87,108,0.08));border:1.5px solid rgba(240,93,251,0.2)">👥</div>
+        <div>
+          <div class="hero-stat-number" style="font-size:1.5rem;font-weight:900;color:#1a1a1a;line-height:1"><%= (typeof reviewStats !== 'undefined' && reviewStats.totalUsers) ? reviewStats.totalUsers : '0' %>+</div>
+          <div style="font-size:0.75rem;color:#8a8a8a;font-weight:600;margin-top:2px">Registered Travellers</div>
+        </div>
+      </div>
+    </div>
+
+    </div><!-- end hero flex row -->
+  </section>
+
+<section class="py-12 px-6">
+    <div class="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-5">
+      <div class="stat-card" data-aos="fade-up" data-aos-delay="0">
+        <div class="text-3xl font-black green-text" id="stat-destinations"><%= (typeof totalDestinations !== 'undefined') ? totalDestinations + '+' : '32+' %></div>
+        <div style="font-size:0.82rem;color:#8a8a8a;margin-top:6px;font-weight:600">States & Territories</div>
+      </div>
+      <div class="stat-card" data-aos="fade-up" data-aos-delay="80">
+        <div class="text-3xl font-black green-text" id="stat-users"><%= (typeof reviewStats !== 'undefined' && reviewStats.totalUsers) ? reviewStats.totalUsers : 0 %>+</div>
+        <div style="font-size:0.82rem;color:#8a8a8a;margin-top:6px;font-weight:600">Registered Travellers</div>
+      </div>
+      <div class="stat-card" data-aos="fade-up" data-aos-delay="160">
+        <div class="text-3xl font-black green-text" id="stat-rating"><%= (typeof reviewStats !== 'undefined' && reviewStats.avgRating && reviewStats.avgRating !== '0.0') ? reviewStats.avgRating : '4.8' %>★</div>
+        <div style="font-size:0.82rem;color:#8a8a8a;margin-top:6px;font-weight:600">Average Rating</div>
+      </div>
+      <div class="stat-card" data-aos="fade-up" data-aos-delay="240">
+        <div class="text-3xl font-black green-text" id="stat-reviews"><%= (typeof reviewStats !== 'undefined' && reviewStats.totalReviews) ? reviewStats.totalReviews : 0 %>+</div>
+        <div style="font-size:0.82rem;color:#8a8a8a;margin-top:6px;font-weight:600">Reviews Written</div>
+      </div>
+    </div>
+  </section>
+
+<section class="py-20 px-6">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-12" data-aos="fade-up">
+        <div class="sec-label">✦ Why TripQuest</div>
+        <h2 style="font-size:clamp(1.8rem,3vw,2.6rem);font-weight:900;color:#1a1a1a;letter-spacing:-0.02em;margin-bottom:10px">
+          Why Choose <span class="green-text">TripQuest</span>
+        </h2>
+        <p style="color:#8a8a8a;max-width:520px;margin:0 auto;font-size:0.95rem;line-height:1.7;font-weight:500">
+          We combine deep cultural research with smart tools to create meaningful travel experiences.
+        </p>
+      </div>
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="feature-card p-8" data-aos="fade-up" data-aos-delay="0">
+          <div class="icon-box">📅</div>
+          <h3 style="font-size:1.15rem;font-weight:800;color:#1a1a1a;margin-bottom:8px">Smart Itinerary Planning</h3>
+          <p style="color:#8a8a8a;font-size:0.88rem;line-height:1.7;font-weight:500">Personalized travel plans tailored
+            to your interests, schedule, and cultural preferences.</p>
+        </div>
+        <div class="feature-card p-8" data-aos="fade-up" data-aos-delay="100">
+          <div class="icon-box">🏺</div>
+          <h3 style="font-size:1.15rem;font-weight:800;color:#1a1a1a;margin-bottom:8px">Cultural Discovery</h3>
+          <p style="color:#8a8a8a;font-size:0.88rem;line-height:1.7;font-weight:500">Festivals, heritage sites, and
+            traditions beyond the typical tourist routes.</p>
+        </div>
+        <div class="feature-card p-8" data-aos="fade-up" data-aos-delay="200">
+          <div class="icon-box">🤝</div>
+          <h3 style="font-size:1.15rem;font-weight:800;color:#1a1a1a;margin-bottom:8px">Local Experiences</h3>
+          <p style="color:#8a8a8a;font-size:0.88rem;line-height:1.7;font-weight:500">Authentic interactions with
+            artisans, guides, and local communities worldwide.</p>
+        </div>
+        <div class="feature-card p-8" data-aos="fade-up" data-aos-delay="300">
+          <div class="icon-box">🤖</div>
+          <h3 style="font-size:1.15rem;font-weight:800;color:#1a1a1a;margin-bottom:8px">AI Travel Assistant</h3>
+          <p style="color:#8a8a8a;font-size:0.88rem;line-height:1.7;font-weight:500">Instant cultural insights, smart
+            recommendations, and 24/7 travel support.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<section style="background:linear-gradient(160deg,#f0fdf8,#ffffff,#f0fdf8);padding:80px 24px">
+    <div class="max-w-6xl mx-auto text-center">
+      <div data-aos="fade-up">
+        <div class="sec-label">✦ How It Works</div>
+        <h2 style="font-size:clamp(1.8rem,3vw,2.6rem);font-weight:900;color:#1a1a1a;letter-spacing:-0.02em;margin-bottom:48px">
+          Three Steps to Your <span class="green-text">Perfect Trip</span>
+        </h2>
+      </div>
+      <div class="grid md:grid-cols-3 gap-8">
+        <div class="feature-card p-8 text-center" data-aos="fade-up" data-aos-delay="0">
+          <div class="step-number">1</div>
+          <div class="icon-box mx-auto" style="margin:0 auto 1rem">🔍</div>
+          <h3 style="font-size:1.1rem;font-weight:800;color:#1a1a1a;margin-bottom:8px">Search</h3>
+          <p style="color:#8a8a8a;font-size:0.87rem;line-height:1.7;font-weight:500">Choose a destination or cultural
+            interest that excites you.</p>
+        </div>
+        <div class="feature-card p-8 text-center" data-aos="fade-up" data-aos-delay="150">
+          <div class="step-number">2</div>
+          <div class="icon-box mx-auto" style="margin:0 auto 1rem">🗺️</div>
+          <h3 style="font-size:1.1rem;font-weight:800;color:#1a1a1a;margin-bottom:8px">Plan</h3>
+          <p style="color:#8a8a8a;font-size:0.87rem;line-height:1.7;font-weight:500">Get a personalized cultural
+            itinerary crafted just for you.</p>
+        </div>
+        <div class="feature-card p-8 text-center" data-aos="fade-up" data-aos-delay="300">
+          <div class="step-number">3</div>
+          <div class="icon-box mx-auto" style="margin:0 auto 1rem">🌍</div>
+          <h3 style="font-size:1.1rem;font-weight:800;color:#1a1a1a;margin-bottom:8px">Experience</h3>
+          <p style="color:#8a8a8a;font-size:0.87rem;line-height:1.7;font-weight:500">Travel with deeper cultural
+            understanding and authentic connections.</p>
+        </div>
+      </div>
+    </div>
+    </section>
+
+  <!-- ── NEW WORKSPACE SECTION ───────────────────────────────────── -->
+  <section class="py-20 px-6" style="background:var(--bg-section-alt)">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-14" data-aos="fade-up">
+        <div class="sec-label">🧳 Smart Planning Toolkit</div>
+        <h2 style="font-size:clamp(1.8rem,3vw,2.6rem);font-weight:900;color:var(--text);letter-spacing:-0.02em;margin-bottom:10px">
+          Plan Like a <span class="green-text">Pro Traveler</span>
+        </h2>
+        <p style="color:var(--text-muted);max-width:550px;margin:0 auto;font-size:0.95rem;line-height:1.7;font-weight:500">
+          Unlock personalized tools to design, estimate, and secure your upcoming journey.
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-8">
+        <!-- Card 1: AI Budget Planner -->
+        <div class="feature-card p-8" data-aos="fade-up" data-aos-delay="0" style="background:var(--bg-card);border:1.5px solid var(--border);border-radius:16px;display:flex;flex-direction:column;justify-content:between;">
+          <div>
+            <div class="icon-box" style="font-size:1.8rem;">💰</div>
+            <h3 style="font-size:1.25rem;font-weight:800;color:var(--text);margin-bottom:10px">AI Budget Planner</h3>
+            <p style="color:var(--text-muted);font-size:0.88rem;line-height:1.7;font-weight:500;margin-bottom:20px">
+              Enter your destination, duration, style, and total budget to receive an AI-generated daily breakdown for accommodation, transport, meals, and experiences.
+            </p>
+          </div>
+          <a href="/budget" style="text-decoration:none;margin-top:auto;display:inline-block">
+            <button class="btn-green w-full py-3" style="font-size:0.88rem">Plan Budget →</button>
+          </a>
+        </div>
+
+        <!-- Card 2: Local Guides -->
+        <div class="feature-card p-8" data-aos="fade-up" data-aos-delay="100" style="background:var(--bg-card);border:1.5px solid var(--border);border-radius:16px;display:flex;flex-direction:column;justify-content:between;">
+          <div>
+            <div class="icon-box" style="font-size:1.8rem;">🧭</div>
+            <h3 style="font-size:1.25rem;font-weight:800;color:var(--text);margin-bottom:10px">Verified Local Guides</h3>
+            <p style="color:var(--text-muted);font-size:0.88rem;line-height:1.7;font-weight:500;margin-bottom:20px">
+              Connect directly with verified local experts for authentic heritage walks, culinary tours, and hidden destination tracking tailored to your pace.
+            </p>
+          </div>
+          <a href="/guides" style="text-decoration:none;margin-top:auto;display:inline-block">
+            <button class="btn-green w-full py-3" style="font-size:0.88rem">Hire Local Guide →</button>
+          </a>
+        </div>
+
+        <!-- Card 3: Wishlist Hub -->
+        <div class="feature-card p-8" data-aos="fade-up" data-aos-delay="200" style="background:var(--bg-card);border:1.5px solid var(--border);border-radius:16px;display:flex;flex-direction:column;justify-content:between;">
+          <div>
+            <div class="icon-box" style="font-size:1.8rem;">❤️</div>
+            <h3 style="font-size:1.25rem;font-weight:800;color:var(--text);margin-bottom:10px">My Travel Wishlist</h3>
+            <p style="color:var(--text-muted);font-size:0.88rem;line-height:1.7;font-weight:500;margin-bottom:20px">
+              Organize destinations, experiences, and places into custom shareable collections. Export as JSON or collaborate on itineraries with travel partners.
+            </p>
+          </div>
+          <a href="/wishlist" style="text-decoration:none;margin-top:auto;display:inline-block">
+            <button class="btn-green w-full py-3" style="font-size:0.88rem">View Wishlist →</button>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<section class="py-20 px-6" style="background:#ffffff">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-12" data-aos="fade-up">
+        <div class="sec-label">✨ Hosted By Locals</div>
+        <h2 style="font-size:clamp(1.8rem,3vw,2.6rem);font-weight:900;color:#1a1a1a;letter-spacing:-0.02em;margin-bottom:10px">
+          Trending <span class="green-text">Local Experiences</span>
+        </h2>
+        <p style="color:#8a8a8a;font-size:0.95rem;font-weight:500;max-width:500px;margin:0 auto">
+          Handcrafted by local hosts — from silk weaving workshops to desert safaris.
+        </p>
+      </div>
+
+<% if (typeof featuredExperiences !=='undefined' && featuredExperiences.length> 0) { %>
+        <div class="grid md:grid-cols-3 gap-7">
+          <% featuredExperiences.forEach(function(exp) { %>
+            <div class="exp-card" onclick="window.location.href='/experiences/<%= exp.slug %>'">
+              <div class="exp-img-wrap" style="position:relative;overflow:hidden;height:190px;background:linear-gradient(135deg,#e0f7ef,#b2ead8)" data-emoji="🌿">
+                <% if (exp.images && exp.images.length> 0) { %>
+                  <img src="<%= exp.images[0] %>" alt="<%= exp.title %>"
+                    loading="lazy" referrerpolicy="no-referrer"
+                    onerror="this.onerror=null;this.style.display='none';this.parentElement.classList.add('img-fallback');" />
+                  <% } else { %>
+                    <div
+                      style="height:190px;background:linear-gradient(135deg,#e0f7ef,#b2ead8);display:flex;align-items:center;justify-content:center;font-size:3rem">
+                      🌿</div>
+                    <% } %>
+                      <div style="position:absolute;top:12px;left:12px">
+                        <span class="exp-tag">
+                          <%= exp.category %>
+                        </span>
+                      </div>
+                      <% if (exp.rating> 0) { %>
+                        <div
+                          style="position:absolute;top:12px;right:12px;background:white;border-radius:100px;padding:4px 10px;font-size:0.72rem;font-weight:800;color:#1a1a1a;box-shadow:0 2px 8px rgba(0,0,0,0.12)">
+                          ⭐ <%= exp.rating.toFixed(1) %>
+                        </div>
+                        <% } %>
+              </div>
+              <div class="p-5">
+                <h3 style="font-size:1rem;font-weight:800;color:#1a1a1a;margin-bottom:4px">
+                  <%= exp.title %>
+                </h3>
+                <p style="font-size:0.8rem;color:#8a8a8a;font-weight:500;margin-bottom:12px">📍 <%= exp.city %>, <%=
+                      exp.country %>
+                </p>
+                <div style="display:flex;align-items:center;justify-content:space-between">
+                  <div>
+                    <% if (exp.isFree) { %>
+                      <span style="font-size:1rem;font-weight:900;color:#00AA6C">Free</span>
+                      <% } else { %>
+                        <span style="font-size:1rem;font-weight:900;color:#00AA6C">₹<%= exp.price %></span>
+                        <span style="font-size:0.75rem;color:#8a8a8a;font-weight:500"> / person</span>
+                        <% } %>
+                  </div>
+                  <% if (exp.duration) { %><span style="font-size:0.75rem;color:#8a8a8a;font-weight:600">⏱ <%=
+                        exp.duration %></span>
+                    <% } %>
+                </div>
+              </div>
+            </div>
+            <% }) %>
+        </div>
+        <% } else { %>
+          
+          <div
+            style="text-align:center;padding:48px 24px;background:white;border-radius:16px;border:1.5px dashed #d4d4d4">
+            <div style="font-size:3rem;margin-bottom:12px">🌱</div>
+            <p style="font-size:1rem;font-weight:700;color:#4a4a4a;margin-bottom:6px">No experiences live yet</p>
+            <p style="font-size:0.85rem;color:#8a8a8a;font-weight:500">Be the first to host a local experience!</p>
+            <a href="/host/register" style="display:inline-block;margin-top:16px;text-decoration:none">
+              <button class="btn-green px-6 py-2 text-sm">Become a Host →</button>
+            </a>
+          </div>
+          <% } %>
+
+<div style="text-align:center;margin-top:40px">
+              <a href="/experiences" style="text-decoration:none">
+                <button class="btn-green px-10 py-3" style="font-size:0.92rem">
+                  Browse All Experiences →
+                </button>
+              </a>
+            </div>
+    </div>
+  </section>
+
+<% if (typeof featuredDestinations !== 'undefined' && featuredDestinations.length > 0) { %>
+  <section class="py-20 px-6" style="background:#f7f8fa">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-12" data-aos="fade-up">
+        <div class="sec-label">🗺️ Curated For You</div>
+        <h2 style="font-size:clamp(1.8rem,3vw,2.6rem);font-weight:900;color:#1a1a1a;letter-spacing:-0.02em;margin-bottom:10px">
+          Featured <span class="green-text">Destinations</span>
+        </h2>
+        <p style="color:#8a8a8a;font-size:0.95rem;font-weight:500;max-width:520px;margin:0 auto">
+          Curated cultural gems from across India — handpicked from our dataset of <%= typeof totalDestinations !== 'undefined' ? totalDestinations : '' %> states & territories.
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-7">
+        <% featuredDestinations.slice(0, 6).forEach(function(dest) { %>
+          <div class="exp-card" onclick="window.location.href='/city?state=<%= dest.stateId %>&id=<%= dest.cityId %>'" style="cursor: default">
+            <div class="dest-img-wrap" style="position:relative;overflow:hidden;height:200px;background:linear-gradient(135deg,#0a8d5c 0%,#34E0A1 50%,#67e8b9 100%)">
+              <img src="<%= dest.image %>" alt="<%= dest.name %>, <%= dest.state %>"
+                style="width:100%;height:200px;object-fit:cover;transition:transform 0.4s ease;display:block"
+                loading="lazy" referrerpolicy="no-referrer"
+                onmouseover="this.style.transform='scale(1.08)'"
+                onmouseout="this.style.transform='scale(1)'"
+                onerror="this.onerror=null;this.style.display='none';this.parentElement.classList.add('img-fallback');this.parentElement.setAttribute('data-emoji','<%= dest.emoji %>');" />
+              <div style="position:absolute;top:12px;right:12px;background:<%= dest.badgeColor %>;color:white;border-radius:100px;padding:4px 12px;font-size:0.72rem;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,0.2);z-index:2">
+                <%= dest.badge %>
+              </div>
+            </div>
+            <div class="p-5">
+              <h3 style="font-size:1.05rem;font-weight:800;color:#1a1a1a;margin-bottom:4px"><%= dest.name %>, <span style="color:#00AA6C"><%= dest.state %></span></h3>
+              <p style="font-size:0.82rem;color:#8a8a8a;font-weight:500;margin-bottom:12px;line-height:1.5"><%= dest.tagline %></p>
+              <div style="display:flex;align-items:center;justify-content:space-between">
+                <div style="display:flex;align-items:center;gap:6px">
+                  <span style="font-size:0.85rem;font-weight:800;color:#00AA6C">⭐ <%= dest.rating %></span>
+                  <span style="font-size:0.75rem;color:#b0b0b0;font-weight:500">•</span>
+                  <span style="font-size:0.78rem;color:#8a8a8a;font-weight:600"><%= dest.placesCount %> places</span>
+                </div>
+                <span style="font-size:0.75rem;font-weight:700;color:#00AA6C;display:flex;align-items:center;gap:4px">
+                  Explore →
+                </span>
+              </div>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+
+      <div style="text-align:center;margin-top:40px">
+        <a href="/explore" style="text-decoration:none">
+          <button class="btn-green px-10 py-3" style="font-size:0.92rem">
+            Explore All States →
+          </button>
+        </a>
+      </div>
+    </div>
+  </section>
+  <% } %>
+
+<section class="py-16 px-6">
+    <div class="max-w-6xl mx-auto">
+      <div class="host-banner p-10 md:p-14">
+        <div
+          style="position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px">
+          <div style="max-width:540px">
+            <div
+              style="display:inline-flex;align-items:center;gap:8px;background:rgba(52,224,161,0.15);border:1px solid rgba(52,224,161,0.3);border-radius:100px;padding:5px 16px;font-size:0.78rem;font-weight:800;color:#34E0A1;margin-bottom:16px;letter-spacing:0.04em">
+              🏡 FOR LOCAL EXPERTS
+            </div>
+            <h2
+              style="font-size:clamp(1.5rem,2.5vw,2.2rem);font-weight:900;color:white;letter-spacing:-0.02em;margin-bottom:12px">
+              Share Your Culture.<br />Earn Doing What You Love.
+            </h2>
+            <p style="color:rgba(255,255,255,0.65);font-size:0.9rem;line-height:1.7;font-weight:500">
+              Are you a local artisan, guide, or cultural expert? Host your own experience and connect with curious
+              travellers from around the world.
+            </p>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px;flex-shrink:0">
+            <% if (typeof user !=='undefined' && user) { %>
+              <a href="/host/register" style="text-decoration:none">
+                <button class="btn-green px-8 py-3" style="font-size:0.9rem;white-space:nowrap">
+                  Become a Host →
+                </button>
+              </a>
+              <% } else { %>
+                <a href="/register" style="text-decoration:none">
+                  <button class="btn-green px-8 py-3" style="font-size:0.9rem;white-space:nowrap">
+                    Sign Up to Host →
+                  </button>
+                </a>
+                <% } %>
+                  <a href="/experiences"
+                    style="text-decoration:none;text-align:center;font-size:0.82rem;font-weight:700;color:rgba(255,255,255,0.5)">
+                    Browse experiences first
+                  </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<section style="background:#f7f8fa;padding:80px 24px">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-12" data-aos="fade-up">
+        <div class="sec-label">💬 Real Stories</div>
+        <h2 style="font-size:clamp(1.8rem,3vw,2.6rem);font-weight:900;color:#1a1a1a;letter-spacing:-0.02em;margin-bottom:10px">
+          What <span class="green-text">Travellers Say</span>
+        </h2>
+        <p style="color:#8a8a8a;font-size:0.95rem;font-weight:500;max-width:480px;margin:0 auto 18px">Real reviews from
+          our community — powered by your experiences</p>
+
+        <% if (typeof reviewStats !=='undefined' && reviewStats.totalReviews> 0) { %>
+          <div class="review-stats-pill">
+            <div class="rsp-item">⭐ <%= reviewStats.avgRating %> avg</div>
+            <div class="rsp-divider"></div>
+            <div class="rsp-item">📝 <%= reviewStats.totalReviews %> reviews</div>
+          </div>
+          <% } %>
+      </div>
+
+      <% if (typeof latestReviews !=='undefined' && latestReviews.length> 0) { %>
+        
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+          <div style="font-size:0.82rem;font-weight:700;color:#8a8a8a">Showing latest <%= latestReviews.length %>
+              reviews</div>
+          <div class="scroll-btn-wrap">
+            <button class="scroll-btn"
+              onclick="document.getElementById('reviewTrack').scrollBy({left:-370,behavior:'smooth'})">←</button>
+            <button class="scroll-btn"
+              onclick="document.getElementById('reviewTrack').scrollBy({left:370,behavior:'smooth'})">→</button>
+          </div>
+        </div>
+
+<div class="review-scroll-track" id="reviewTrack">
+          <% const avatarGradients=[ 'linear-gradient(135deg,#34E0A1,#00AA6C)'
+            , 'linear-gradient(135deg,#667eea,#764ba2)' , 'linear-gradient(135deg,#f093fb,#f5576c)'
+            , 'linear-gradient(135deg,#4facfe,#00f2fe)' , 'linear-gradient(135deg,#fa709a,#fee140)'
+            , 'linear-gradient(135deg,#a18cd1,#fbc2eb)' , 'linear-gradient(135deg,#ffecd2,#fcb69f)'
+            , 'linear-gradient(135deg,#89f7fe,#66a6ff)' , 'linear-gradient(135deg,#fddb92,#d1fdff)' ]; function
+            timeAgo(dateStr) { var now=new Date(); var date=new Date(dateStr); var diff=Math.floor((now - date) / 1000);
+            if (diff < 60) return 'just now' ; if (diff < 3600) return Math.floor(diff / 60) + 'm ago' ; if (diff <
+            86400) return Math.floor(diff / 3600) + 'h ago' ; if (diff < 2592000) return Math.floor(diff / 86400)
+            + 'd ago' ; if (diff < 31536000) return Math.floor(diff / 2592000) + 'mo ago' ; return Math.floor(diff /
+            31536000) + 'y ago' ; } %>
+            <% latestReviews.forEach(function(rev, idx) { %>
+              <div class="review-card">
+                <div class="review-quote">&ldquo;</div>
+                <div class="review-card-header">
+                  <div class="review-avatar" style="background:<%= avatarGradients[idx % avatarGradients.length] %>">
+                    <%= rev.username ? rev.username.charAt(0).toUpperCase() : 'A' %>
+                  </div>
+                  <div>
+                    <div class="review-username">
+                      <%= rev.username || 'Anonymous' %>
+                    </div>
+                    <div class="review-location">📍 <%= rev.city %>, <%= rev.state %>
+                    </div>
+                  </div>
+                </div>
+                <div class="review-stars">
+                  <% for(var i=0; i < rev.rating; i++) { %>⭐<% } %>
+                      <% for(var i=rev.rating; i < 5; i++) { %>☆<% } %>
+                </div>
+                <p class="review-text">"<%= rev.reviewText %>"</p>
+                <div class="review-time">
+                  <%= timeAgo(rev.createdAt) %>
+                </div>
+              </div>
+              <% }) %>
+        </div>
+
+<div style="text-align:center;margin-top:32px">
+          <a href="/reviews" style="text-decoration:none">
+            <button class="btn-green px-8 py-3" style="font-size:0.9rem">View All Reviews →</button>
+          </a>
+        </div>
+
+        <% } else { %>
+          
+          <div
+            style="text-align:center;padding:48px 24px;background:white;border-radius:16px;border:1.5px dashed #d4d4d4">
+            <div style="font-size:3rem;margin-bottom:12px">💬</div>
+            <p style="font-size:1rem;font-weight:700;color:#4a4a4a;margin-bottom:6px">No reviews yet</p>
+            <p style="font-size:0.85rem;color:#8a8a8a;font-weight:500">Be the first to share your travel experience!</p>
+            <a href="/reviews" style="display:inline-block;margin-top:16px;text-decoration:none">
+              <button class="btn-green px-6 py-2 text-sm">Write a Review →</button>
+            </a>
+          </div>
+          <% } %>
+    </div>
+  </section>
+
+<section class="cta-section py-28 px-6 text-center">
+    <div class="max-w-3xl mx-auto" style="position:relative;z-index:1">
+      <div class="sec-label" style="background:rgba(255,255,255,0.15);border-color:rgba(255,255,255,0.3);color:white" data-aos="fade-up">🚀 Get Started Free</div>
+      <h2 data-aos="fade-up" data-aos-delay="100"
+        style="font-size:clamp(1.8rem,3.5vw,3rem);font-weight:900;color:white;letter-spacing:-0.02em;margin-bottom:16px">
+        Start Your Cultural Journey Today
+      </h2>
+      <p
+        style="color:rgba(255,255,255,0.8);font-size:1rem;max-width:520px;margin:0 auto 36px;line-height:1.7;font-weight:500">
+        Join thousands of travellers discovering authentic cultural experiences worldwide.
+      </p>
+      <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px">
+        <button onclick="window.location.href='/experiences'"
+          style="background:white;color:#00AA6C;font-weight:800;padding:14px 32px;border-radius:10px;border:none;cursor: default;font-size:0.95rem;font-family:'Nunito',sans-serif;box-shadow:0 4px 16px rgba(0,0,0,0.15);transition:all 0.2s"
+          onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 24px rgba(0,0,0,0.2)'"
+          onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='0 4px 16px rgba(0,0,0,0.15)'">
+          Browse Experiences
+        </button>
+        <button onclick="window.location.href='/explore'"
+          style="background:transparent;color:white;font-weight:800;padding:14px 32px;border-radius:10px;border:2px solid rgba(255,255,255,0.6);cursor: default;font-size:0.95rem;font-family:'Nunito',sans-serif;transition:all 0.2s"
+          onmouseover="this.style.background='rgba(255,255,255,0.12)'" onmouseout="this.style.background='transparent'">
+          Explore Destinations
+        </button>
+      </div>
+    </div>
+  </section>
+
+<footer style="background:#1a1a1a;color:#9a9a9a;padding:64px 24px 32px">
+    <div class="max-w-6xl mx-auto grid md:grid-cols-4 gap-10 mb-10">
+
+      <div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+          <div
+            style="width:36px;height:36px;background:#34E0A1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px">
+            🦉</div>
+          <span style="font-size:1.1rem;font-weight:900;color:white">Trip<span
+              style="color:#34E0A1">Quest</span></span>
+        </div>
+        <p style="font-size:0.82rem;line-height:1.7;max-width:220px">Discover authentic cultural experiences through
+          smart exploration and connect with the world's rich heritage.</p>
+        <div style="display:flex;gap:10px;margin-top:16px">
+          <div
+            style="width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,0.07);display:flex;align-items:center;justify-content:center;cursor: default;font-size:14px;transition:0.2s"
+            onmouseover="this.style.background='rgba(52,224,161,0.15)'"
+            onmouseout="this.style.background='rgba(255,255,255,0.07)'">📘</div>
+          <div
+            style="width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,0.07);display:flex;align-items:center;justify-content:center;cursor: default;font-size:14px;transition:0.2s"
+            onmouseover="this.style.background='rgba(52,224,161,0.15)'"
+            onmouseout="this.style.background='rgba(255,255,255,0.07)'">🐦</div>
+          <div
+            style="width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,0.07);display:flex;align-items:center;justify-content:center;cursor: default;font-size:14px;transition:0.2s"
+            onmouseover="this.style.background='rgba(52,224,161,0.15)'"
+            onmouseout="this.style.background='rgba(255,255,255,0.07)'">📷</div>
+        </div>
+      </div>
+
+      <div>
+        <h4 style="color:white;font-weight:800;margin-bottom:16px;font-size:0.9rem">Explore & Plan</h4>
+        <ul style="list-style:none;padding:0;margin:0">
+          <li style="margin-bottom:8px;font-size:0.82rem;cursor: default;transition:0.2s"
+            onclick="window.location.href='/explore'" onmouseover="this.style.color='#34E0A1'"
+            onmouseout="this.style.color='#9a9a9a'">Destinations</li>
+          <li style="margin-bottom:8px;font-size:0.82rem;cursor: default;transition:0.2s"
+            onclick="window.location.href='/experiences'" onmouseover="this.style.color='#34E0A1'"
+            onmouseout="this.style.color='#9a9a9a'">Local Experiences</li>
+          <li style="margin-bottom:8px;font-size:0.82rem;cursor: default;transition:0.2s"
+            onclick="window.location.href='/guides'" onmouseover="this.style.color='#34E0A1'"
+            onmouseout="this.style.color='#9a9a9a'">Local Guides</li>
+          <li style="margin-bottom:8px;font-size:0.82rem;cursor: default;transition:0.2s"
+            onclick="window.location.href='/budget'" onmouseover="this.style.color='#34E0A1'"
+            onmouseout="this.style.color='#9a9a9a'">AI Budget Planner</li>
+          <li style="font-size:0.82rem;cursor: default;transition:0.2s"
+            onclick="window.location.href='/wishlist'" onmouseover="this.style.color='#34E0A1'"
+            onmouseout="this.style.color='#9a9a9a'">My Wishlist</li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 style="color:white;font-weight:800;margin-bottom:16px;font-size:0.9rem">Resources</h4>
+        <ul style="list-style:none;padding:0;margin:0">
+          <li style="margin-bottom:10px;font-size:0.82rem;cursor: default;transition:0.2s"
+            onmouseover="this.style.color='#34E0A1'" onmouseout="this.style.color='#9a9a9a'">Travel Blog</li>
+          <li style="margin-bottom:10px;font-size:0.82rem;cursor: default;transition:0.2s"
+            onmouseover="this.style.color='#34E0A1'" onmouseout="this.style.color='#9a9a9a'">Cultural Insights</li>
+          <li style="margin-bottom:10px;font-size:0.82rem;cursor: default;transition:0.2s"
+            onmouseover="this.style.color='#34E0A1'" onmouseout="this.style.color='#9a9a9a'">Travel Tips</li>
+          <li style="font-size:0.82rem;cursor: default;transition:0.2s" onmouseover="this.style.color='#34E0A1'"
+            onmouseout="this.style.color='#9a9a9a'">Community Forum</li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 style="color:white;font-weight:800;margin-bottom:16px;font-size:0.9rem">Company</h4>
+        <ul style="list-style:none;padding:0;margin:0">
+          <li style="margin-bottom:10px;font-size:0.82rem;cursor: default;transition:0.2s"
+            onmouseover="this.style.color='#34E0A1'" onmouseout="this.style.color='#9a9a9a'">About Us</li>
+          <li style="margin-bottom:10px;font-size:0.82rem;cursor: default;transition:0.2s"
+            onmouseover="this.style.color='#34E0A1'" onmouseout="this.style.color='#9a9a9a'">Contact</li>
+          
+          <li style="margin-bottom:10px;font-size:0.82rem;cursor: default;transition:0.2s"
+            onclick="window.location.href='/host/register'" onmouseover="this.style.color='#34E0A1'"
+            onmouseout="this.style.color='#9a9a9a'">Become a Host</li>
+          <li style="margin-bottom:10px;font-size:0.82rem;cursor: default;transition:0.2s"
+            onclick="window.location.href='/guides/register'" onmouseover="this.style.color='#34E0A1'"
+            onmouseout="this.style.color='#9a9a9a'">Become a Guide</li>
+          <li style="margin-bottom:10px;font-size:0.82rem;cursor: default;transition:0.2s"
+            onmouseover="this.style.color='#34E0A1'" onmouseout="this.style.color='#9a9a9a'">Privacy Policy</li>
+          <li style="font-size:0.82rem;cursor: default;transition:0.2s" onmouseover="this.style.color='#34E0A1'"
+            onmouseout="this.style.color='#9a9a9a'">Terms of Service</li>
+        </ul>
+      </div>
+
+    </div>
+    <div style="border-top:1px solid rgba(255,255,255,0.07);padding-top:24px;text-align:center;font-size:0.78rem">
+      © 2024 TripQuest. All rights reserved. Made with 💚 for cultural explorers worldwide.
+    </div>
+  </footer>
+
+<style>
+        
+        #chat-bubble {
+          position: fixed;
+          bottom: 2rem;
+          right: 2rem;
+          width: 58px;
+          height: 58px;
+          background: linear-gradient(135deg, #00AA6C, #34E0A1);
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          cursor: default;
+          z-index: 1000;
+          box-shadow: 0 8px 28px rgba(0, 170, 108, 0.45);
+          transition: transform 0.25s, box-shadow 0.25s;
+          animation: floatBtn 3s ease infinite;
+        }
+
+        #chat-bubble:hover {
+          transform: scale(1.1);
+          box-shadow: 0 12px 36px rgba(0, 170, 108, 0.55);
+        }
+
+        @keyframes floatBtn {
+
+          0%,
+          100% {
+            transform: translateY(0)
+          }
+
+          50% {
+            transform: translateY(-7px)
+          }
+        }
+
+        #chat-bubble.open {
+          animation: none;
+          transform: scale(1.05) rotate(90deg);
+        }
+
+#chat-bubble .notif-dot {
+          position: absolute;
+          top: 3px;
+          right: 3px;
+          width: 13px;
+          height: 13px;
+          background: #ff4757;
+          border: 2px solid white;
+          border-radius: 50%;
+          animation: pulse-dot 2s infinite;
+        }
+
+        @keyframes pulse-dot {
+
+          0%,
+          100% {
+            transform: scale(1)
+          }
+
+          50% {
+            transform: scale(1.3)
+          }
+        }
+
+#chat-panel {
+          position: fixed;
+          bottom: 6.5rem;
+          right: 2rem;
+          width: 370px;
+          height: 520px;
+          background: white;
+          border-radius: 20px;
+          box-shadow: 0 24px 64px rgba(0, 0, 0, 0.16);
+          display: flex;
+          flex-direction: column;
+          z-index: 999;
+          overflow: hidden;
+          transform: scale(0.85) translateY(30px);
+          opacity: 0;
+          pointer-events: none;
+          transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+          border: 1.5px solid rgba(0, 170, 108, 0.15);
+        }
+
+        #chat-panel.open {
+          transform: scale(1) translateY(0);
+          opacity: 1;
+          pointer-events: all;
+        }
+
+@media (max-width: 480px) {
+          #chat-panel {
+            width: calc(100vw - 2rem);
+            right: 1rem;
+            bottom: 5.5rem;
+          }
+
+          #chat-bubble {
+            bottom: 1.2rem;
+            right: 1.2rem;
+          }
+        }
+
+#chat-header {
+          background: linear-gradient(135deg, #00AA6C, #34E0A1);
+          padding: 16px 18px;
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          flex-shrink: 0;
+        }
+
+        .chat-avatar {
+          width: 40px;
+          height: 40px;
+          background: rgba(255, 255, 255, 0.25);
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 1.2rem;
+          flex-shrink: 0;
+          border: 2px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .chat-header-info {
+          flex: 1;
+        }
+
+        .chat-header-name {
+          font-weight: 800;
+          color: white;
+          font-size: 0.95rem;
+          line-height: 1.2;
+          font-family: 'Nunito', sans-serif;
+        }
+
+        .chat-header-status {
+          font-size: 0.72rem;
+          color: rgba(255, 255, 255, 0.85);
+          font-weight: 600;
+          display: flex;
+          align-items: center;
+          gap: 4px;
+        }
+
+        .status-dot {
+          width: 6px;
+          height: 6px;
+          background: #fff;
+          border-radius: 50%;
+          animation: pulse-dot 2s infinite;
+        }
+
+        #chat-close-btn {
+          background: rgba(255, 255, 255, 0.2);
+          border: none;
+          color: white;
+          width: 30px;
+          height: 30px;
+          border-radius: 50%;
+          cursor: default;
+          font-size: 1rem;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          transition: background 0.2s;
+          font-family: 'Nunito', sans-serif;
+        }
+
+        #chat-close-btn:hover {
+          background: rgba(255, 255, 255, 0.35);
+        }
+
+#chat-messages {
+          flex: 1;
+          overflow-y: auto;
+          padding: 16px;
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+          background: #f7f8fa;
+          scroll-behavior: smooth;
+        }
+
+        #chat-messages::-webkit-scrollbar {
+          width: 4px;
+        }
+
+        #chat-messages::-webkit-scrollbar-thumb {
+          background: #d4d4d4;
+          border-radius: 10px;
+        }
+
+.msg {
+          display: flex;
+          gap: 8px;
+          align-items: flex-end;
+          max-width: 100%;
+        }
+
+        .msg.user {
+          flex-direction: row-reverse;
+        }
+
+        .msg-avatar {
+          width: 28px;
+          height: 28px;
+          border-radius: 50%;
+          background: linear-gradient(135deg, #34E0A1, #00AA6C);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 0.7rem;
+          color: white;
+          font-weight: 800;
+          flex-shrink: 0;
+        }
+
+        .msg.user .msg-avatar {
+          background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .msg-bubble {
+          max-width: 80%;
+          padding: 10px 14px;
+          border-radius: 16px 16px 16px 4px;
+          font-size: 0.84rem;
+          line-height: 1.55;
+          font-family: 'Nunito', sans-serif;
+          font-weight: 500;
+          background: white;
+          color: #1a1a1a;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+          border: 1.5px solid rgba(0, 0, 0, 0.06);
+          white-space: pre-wrap;
+          word-break: break-word;
+        }
+
+        .msg.user .msg-bubble {
+          background: linear-gradient(135deg, #00AA6C, #34E0A1);
+          color: white;
+          border-radius: 16px 16px 4px 16px;
+          border: none;
+          box-shadow: 0 4px 14px rgba(0, 170, 108, 0.3);
+        }
+
+        .msg-pdf-btn {
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+          background: transparent;
+          border: 1px solid rgba(0, 170, 108, 0.25);
+          color: #00AA6C;
+          font-size: 0.72rem;
+          font-weight: 700;
+          font-family: 'Nunito', sans-serif;
+          cursor: pointer;
+          padding: 3px 8px;
+          border-radius: 6px;
+          transition: all 0.2s ease;
+        }
+        .msg-pdf-btn:hover {
+          background: rgba(0, 170, 108, 0.08);
+          border-color: #00AA6C;
+          transform: translateY(-0.5px);
+        }
+        [data-theme="dark"] .msg-pdf-btn {
+          color: #34E0A1;
+          border-color: rgba(52, 224, 161, 0.25);
+        }
+        [data-theme="dark"] .msg-pdf-btn:hover {
+          background: rgba(52, 224, 161, 0.08);
+          border-color: #34E0A1;
+        }
+
+        .msg-time {
+          font-size: 0.65rem;
+          color: #b0b0b0;
+          margin-top: 3px;
+          text-align: right;
+        }
+
+.typing-indicator {
+          display: flex;
+          gap: 4px;
+          padding: 12px 14px;
+        }
+
+        .typing-indicator span {
+          width: 7px;
+          height: 7px;
+          border-radius: 50%;
+          background: #00AA6C;
+          opacity: 0.5;
+          animation: typing 1.2s infinite;
+        }
+
+        .typing-indicator span:nth-child(2) {
+          animation-delay: 0.2s;
+        }
+
+        .typing-indicator span:nth-child(3) {
+          animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+
+          0%,
+          60%,
+          100% {
+            transform: translateY(0)
+          }
+
+          30% {
+            transform: translateY(-6px)
+          }
+        }
+
+#chat-suggestions {
+          padding: 8px 12px;
+          background: #f7f8fa;
+          display: flex;
+          gap: 6px;
+          flex-wrap: wrap;
+          border-top: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .sugg-chip {
+          padding: 5px 12px;
+          border-radius: 100px;
+          border: 1.5px solid rgba(0, 170, 108, 0.3);
+          background: white;
+          color: #00AA6C;
+          font-size: 0.72rem;
+          font-weight: 700;
+          cursor: default;
+          transition: all 0.18s;
+          font-family: 'Nunito', sans-serif;
+          white-space: nowrap;
+        }
+
+        .sugg-chip:hover {
+          background: #00AA6C;
+          color: white;
+          border-color: #00AA6C;
+          transform: translateY(-1px);
+        }
+
+#chat-input-area {
+          padding: 12px 14px;
+          background: white;
+          border-top: 1.5px solid rgba(0, 0, 0, 0.07);
+          display: flex;
+          gap: 8px;
+          align-items: flex-end;
+          flex-shrink: 0;
+        }
+
+        #chat-input {
+          flex: 1;
+          border: 1.5px solid #d4d4d4;
+          border-radius: 12px;
+          padding: 10px 14px;
+          font-size: 0.84rem;
+          font-family: 'Nunito', sans-serif;
+          font-weight: 500;
+          resize: none;
+          outline: none;
+          transition: border-color 0.2s;
+          max-height: 100px;
+          overflow-y: auto;
+          line-height: 1.4;
+          color: #1a1a1a;
+          background: #f7f8fa;
+        }
+
+        #chat-input:focus {
+          border-color: #00AA6C;
+          background: white;
+          box-shadow: 0 0 0 3px rgba(0, 170, 108, 0.1);
+        }
+
+        #chat-input::placeholder {
+          color: #b0b0b0;
+        }
+
+        #chat-send-btn {
+          width: 40px;
+          height: 40px;
+          border-radius: 12px;
+          background: linear-gradient(135deg, #00AA6C, #34E0A1);
+          border: none;
+          cursor: default;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 1rem;
+          flex-shrink: 0;
+          transition: all 0.2s;
+          box-shadow: 0 4px 12px rgba(0, 170, 108, 0.35);
+        }
+
+        #chat-send-btn:hover {
+          transform: scale(1.08);
+          box-shadow: 0 6px 18px rgba(0, 170, 108, 0.45);
+        }
+
+        #chat-send-btn:disabled {
+          opacity: 0.5;
+          cursor: default;
+          transform: none;
+        }
+
+#chat-char-count {
+          font-size: 0.65rem;
+          color: #c0c0c0;
+          text-align: right;
+          padding: 0 14px 6px;
+          font-family: 'Nunito', sans-serif;
+          background: white;
+        }
+      </style>
+
+<div id="chat-bubble" onclick="toggleChat()" title="Chat with TripBot 🌍">
+        <span style="font-size:22px">🌍</span>
+        <div class="notif-dot"></div>
+      </div>
+
+<div id="chat-panel">
+
+<div id="chat-header">
+          <div class="chat-avatar">🦉</div>
+          <div class="chat-header-info">
+            <div class="chat-header-name">TripBot AI</div>
+            <div class="chat-header-status">
+              <div class="status-dot"></div>
+              Online · Powered by Groq
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px">
+            <button id="chat-download-all-btn" onclick="downloadFullChat()" title="Download Full Conversation PDF" style="background:transparent;border:none;color:white;opacity:0.75;cursor:pointer;padding:4px;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:all 0.2s" onmouseover="this.style.opacity='1';this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.opacity='0.75';this.style.background='transparent'">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+              </svg>
+            </button>
+            <button id="chat-close-btn" onclick="toggleChat()">✕</button>
+          </div>
+        </div>
+
+<div id="chat-messages">
+          
+        </div>
+
+<div id="chat-suggestions">
+          <span class="sugg-chip" onclick="sendSuggestion(this)">🗺️ Plan a trip</span>
+          <span class="sugg-chip" onclick="sendSuggestion(this)">📍 Top destinations</span>
+          <span class="sugg-chip" onclick="sendSuggestion(this)">💰 Budget tips</span>
+          <span class="sugg-chip" onclick="sendSuggestion(this)">🏨 Best stays</span>
+        </div>
+
+<div id="chat-char-count">0 / 300</div>
+
+<div id="chat-input-area">
+          <textarea id="chat-input" rows="1" placeholder="Ask me anything about travel..." maxlength="300"
+            onkeydown="handleKey(event)" oninput="handleInputResize(this)"></textarea>
+          <button id="chat-send-btn" onclick="sendMessage()" title="Send">➤</button>
+        </div>
+
+      </div>
+
+      <script>
+
+        const CHAT_ENDPOINT = "/api/chat";   // Node proxy route (no CORS issues)
+        let chatHistory = [];            // [{role, content}] keeps context
+        let isOpen = false;
+        let isWaiting = false;
+
+        const panel = document.getElementById("chat-panel");
+        const bubble = document.getElementById("chat-bubble");
+        const msgBox = document.getElementById("chat-messages");
+        const input = document.getElementById("chat-input");
+        const sendBtn = document.getElementById("chat-send-btn");
+        const charCount = document.getElementById("chat-char-count");
+
+        setTimeout(() => {
+          if (localStorage.getItem('openChatbot') === '1') {
+            localStorage.removeItem('openChatbot');
+            if (!isOpen) toggleChat();
+          }
+        }, 800);
+
+        function toggleChat() {
+          isOpen = !isOpen;
+          panel.classList.toggle("open", isOpen);
+          bubble.classList.toggle("open", isOpen);
+
+          const dot = bubble.querySelector(".notif-dot");
+          if (isOpen && dot) dot.remove();
+
+          if (isOpen) {
+            if (msgBox.children.length === 0) showWelcome();
+            setTimeout(() => input.focus(), 320);
+          }
+        }
+
+        function showWelcome() {
+          const userName = "<%= typeof user !== 'undefined' && user ? user.name.split(' ')[0] : 'Explorer' %>";
+          appendBotMsg(`Hey ${userName}! 👋 I'm **TripBot**, your personal travel buddy.\n\nAsk me to plan a trip, find hidden gems, suggest itineraries, or anything travel-related! 🌍✈️`);
+        }
+
+        function appendBotMsg(text) {
+          const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+          const div = document.createElement("div");
+          div.className = "msg bot";
+          div.innerHTML = `
+    <div class="msg-avatar">🦉</div>
+    <div>
+      <div class="msg-bubble" data-raw-text="${encodeURIComponent(text)}">
+        ${formatText(text)}
+        <div style="display: flex; justify-content: flex-end; margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--border-strong)">
+          <button class="msg-pdf-btn" onclick="downloadMsgPdf(this)" aria-label="Download message as PDF" title="Download as PDF">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+            </svg>
+            PDF Itinerary
+          </button>
+        </div>
+      </div>
+      <div class="msg-time">${now}</div>
+    </div>`;
+          msgBox.appendChild(div);
+          scrollToBottom();
+        }
+
+        async function downloadChatPdf(title, text) {
+          try {
+            const response = await fetch('/api/pdf/chat', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({ title: title, content: text })
+            });
+            if (!response.ok) throw new Error('Failed to generate PDF');
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `TripQuest_${title.replace(/\s+/g, '_')}.pdf`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            window.URL.revokeObjectURL(url);
+          } catch (err) {
+            alert('Failed to download PDF: ' + err.message);
+          }
+        }
+
+        function downloadMsgPdf(btn) {
+          const bubble = btn.closest('.msg-bubble');
+          if (!bubble) return;
+          const rawText = decodeURIComponent(bubble.getAttribute('data-raw-text'));
+          downloadChatPdf('TripBot Itinerary', rawText);
+        }
+
+        function downloadFullChat() {
+          if (chatHistory.length === 0) {
+            alert("No conversation history to download yet.");
+            return;
+          }
+          let transcript = "";
+          chatHistory.forEach(msg => {
+            const roleName = msg.role === 'user' ? 'User' : 'TripBot AI';
+            transcript += `### ${roleName}\n${msg.content}\n\n`;
+          });
+          downloadChatPdf('TripQuest Conversation Transcript', transcript);
+        }
+
+        // Listen to cross-origin download requests from the CultureQuest chatbot iframe
+        window.addEventListener('message', function(event) {
+          if (event.data && event.data.type === 'download_pdf') {
+            downloadChatPdf(event.data.title, event.data.content);
+          }
+        });
+
+        function appendUserMsg(text) {
+          const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+          const initial = "<%= typeof user !== 'undefined' && user ? user.name.charAt(0).toUpperCase() : 'U' %>";
+          const div = document.createElement("div");
+          div.className = "msg user";
+          div.innerHTML = `
+    <div class="msg-avatar">${initial}</div>
+    <div>
+      <div class="msg-bubble">${escapeHtml(text)}</div>
+      <div class="msg-time">${now}</div>
+    </div>`;
+          msgBox.appendChild(div);
+          scrollToBottom();
+        }
+
+        function showTyping() {
+          const div = document.createElement("div");
+          div.className = "msg bot";
+          div.id = "typing-indicator";
+          div.innerHTML = `
+    <div class="msg-avatar">🦉</div>
+    <div class="msg-bubble" style="padding:10px 16px">
+      <div class="typing-indicator">
+        <span></span><span></span><span></span>
+      </div>
+    </div>`;
+          msgBox.appendChild(div);
+          scrollToBottom();
+        }
+        function removeTyping() {
+          const t = document.getElementById("typing-indicator");
+          if (t) t.remove();
+        }
+
+        async function sendMessage() {
+          const text = input.value.trim();
+          if (!text || isWaiting) return;
+
+          input.value = "";
+          charCount.textContent = "0 / 300";
+          input.style.height = "auto";
+
+          appendUserMsg(text);
+
+          chatHistory.push({ role: "user", content: text });
+
+          isWaiting = true;
+          sendBtn.disabled = true;
+          showTyping();
+
+          try {
+            const res = await fetch(CHAT_ENDPOINT, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                message: text,
+                history: chatHistory.slice(-8)   // last 8 turns for context
+              })
+            });
+
+            if (!res.ok) throw new Error(`Server error: ${res.status}`);
+            const data = await res.json();
+            const reply = data.reply || data.response || data.message || "Sorry, I didn't get that.";
+
+            removeTyping();
+            appendBotMsg(reply);
+
+            chatHistory.push({ role: "assistant", content: reply });
+
+            if (chatHistory.length > 16) chatHistory = chatHistory.slice(-16);
+
+          } catch (err) {
+            removeTyping();
+            appendBotMsg(`Oops! Something went wrong 😅\n\nMake sure the AI server is running on port 5000.\n\n_Error: ${err.message}_`);
+            console.error("[TripBot]", err);
+          }
+
+          isWaiting = false;
+          sendBtn.disabled = false;
+          input.focus();
+        }
+
+        function sendSuggestion(el) {
+          const text = el.textContent.replace(/^[^\s]+\s/, "").trim(); // strip emoji
+          input.value = text;
+          sendMessage();
+        }
+
+        function handleKey(e) {
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            sendMessage();
+          }
+        }
+
+        function handleInputResize(el) {
+          el.style.height = "auto";
+          el.style.height = Math.min(el.scrollHeight, 100) + "px";
+          charCount.textContent = `${el.value.length} / 300`;
+        }
+
+        function scrollToBottom() {
+          msgBox.scrollTop = msgBox.scrollHeight;
+        }
+
+        function escapeHtml(t) {
+          return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+
+        function formatText(t) {
+          return escapeHtml(t)
+            .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+            .replace(/_(.*?)_/g, "<em>$1</em>")
+            .replace(/\n/g, "<br>");
+        }
+      </script>
+
+<script>
+        window.addEventListener('load', () => {
+          const l = document.getElementById('loader');
+          setTimeout(() => {
+            l.style.opacity = '0';
+            setTimeout(() => l.remove(), 500);
+          }, 1400);
+        });
+
+        // Hamburger menu toggle
+        const homeMenuBtn = document.getElementById('homeMenuBtn');
+        if (homeMenuBtn) {
+          homeMenuBtn.addEventListener('click', function() {
+            const menu = document.getElementById('homeMobileMenu');
+            const isOpen = menu.style.display === 'block';
+            menu.style.display = isOpen ? 'none' : 'block';
+            homeMenuBtn.classList.toggle('active', !isOpen);
+            homeMenuBtn.setAttribute('aria-expanded', String(!isOpen));
+          });
+        }
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+          const nav = document.querySelector('.navbar');
+          if (nav) nav.classList.toggle('scrolled', window.scrollY > 20);
+        });
+
+        (function () {
+          const input = document.getElementById('heroSearchInput');
+          const dropdown = document.getElementById('liveSearchDropdown');
+          if (!input || !dropdown) return;
+
+          let debounceTimer = null;
+
+          input.addEventListener('input', function () {
+            clearTimeout(debounceTimer);
+            const q = this.value.trim();
+            if (q.length < 2) { dropdown.classList.remove('show'); dropdown.innerHTML = ''; return; }
+
+            dropdown.innerHTML = '<div class="lsd-loading">Searching...</div>';
+            dropdown.classList.add('show');
+
+            debounceTimer = setTimeout(async () => {
+              try {
+                const res = await fetch('/api/search?q=' + encodeURIComponent(q));
+                const data = await res.json();
+                renderDropdown(data.results || []);
+              } catch (e) {
+                dropdown.innerHTML = '<div class="lsd-empty">Search failed. Try again.</div>';
+              }
+            }, 300);
+          });
+
+          function renderDropdown(results) {
+            if (!results.length) {
+              dropdown.innerHTML = '<div class="lsd-empty">No results found. Try a different search.</div>';
+              return;
+            }
+
+            let html = '';
+            results.slice(0, 10).forEach(r => {
+              let href = '#', typeClass = r.type || 'place', meta = '';
+              if (r.type === 'state') {
+                href = '/explore/' + r.stateId;
+                meta = r.region || '';
+              } else if (r.type === 'city') {
+                href = '/city?state=' + r.stateId + '&id=' + r.cityId;
+                meta = (r.stateName || '') + (r.tagline ? ' · ' + r.tagline : '');
+              } else {
+                href = '/city?state=' + r.stateId + '&id=' + r.cityId;
+                meta = (r.category || '') + ' · ' + (r.cityName || '') + ', ' + (r.stateName || '');
+              }
+
+              html += '<a class="lsd-item" href="' + href + '">' +
+                '<span class="lsd-item-emoji">' + (r.emoji || '📍') + '</span>' +
+                '<div class="lsd-item-info">' +
+                '<div class="lsd-item-name">' + escHtml(r.name) + '</div>' +
+                '<div class="lsd-item-meta">' + escHtml(meta) + '</div>' +
+                '</div>' +
+                '<span class="lsd-item-type ' + typeClass + '">' + r.type + '</span>' +
+                '</a>';
+            });
+
+            if (results.length > 10) {
+              html += '<a class="lsd-item" href="/search?q=' + encodeURIComponent(input.value.trim()) + '" style="justify-content:center;color:#00AA6C;font-weight:700;font-size:0.85rem">' +
+                'View all ' + results.length + ' results →</a>';
+            }
+            dropdown.innerHTML = html;
+          }
+
+          function escHtml(t) {
+            const d = document.createElement('div'); d.textContent = t; return d.innerHTML;
+          }
+
+          document.addEventListener('click', function (e) {
+            if (!e.target.closest('.search-form-wrap')) { dropdown.classList.remove('show'); }
+          });
+
+          input.addEventListener('focus', function () {
+            if (this.value.trim().length >= 2 && dropdown.innerHTML) dropdown.classList.add('show');
+          });
+        })();
+
+        (function () {
+          const track = document.getElementById('reviewTrack');
+          if (!track || !track.children.length) return;
+          let scrollDir = 1;
+          setInterval(() => {
+            const maxScroll = track.scrollWidth - track.clientWidth;
+            if (track.scrollLeft >= maxScroll - 5) scrollDir = -1;
+            if (track.scrollLeft <= 5) scrollDir = 1;
+            track.scrollBy({ left: scrollDir * 1, behavior: 'auto' });
+          }, 30);
+        })();
+      </script>
+
+      <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+      <script>
+        AOS.init({ duration: 600, easing: 'ease-out-cubic', once: true, offset: 60 });
+
+        // Counter animation for stat cards
+        function animateCount(el, target, suffix, duration) {
+          if (!el) return;
+          const isFloat = String(target).includes('.');
+          const start = 0;
+          const startTime = performance.now();
+          function update(now) {
+            const elapsed = now - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            const current = isFloat
+              ? (start + (target - start) * eased).toFixed(1)
+              : Math.floor(start + (target - start) * eased);
+            el.textContent = current + suffix;
+            if (progress < 1) requestAnimationFrame(update);
+          }
+          requestAnimationFrame(update);
+        }
+
+        const statsObserver = new IntersectionObserver((entries) => {
+          entries.forEach(e => {
+            if (!e.isIntersecting) return;
+            const users  = <%= (typeof reviewStats !== 'undefined' && reviewStats.totalUsers)  ? reviewStats.totalUsers  : 0 %>;
+            const rating = <%= (typeof reviewStats !== 'undefined' && reviewStats.avgRating && reviewStats.avgRating !== '0.0') ? reviewStats.avgRating : 4.8 %>;
+            const reviews= <%= (typeof reviewStats !== 'undefined' && reviewStats.totalReviews) ? reviewStats.totalReviews : 0 %>;
+            const dests  = <%= (typeof totalDestinations !== 'undefined') ? totalDestinations : 32 %>;
+            animateCount(document.getElementById('stat-destinations'), dests,   '+', 1500);
+            animateCount(document.getElementById('stat-users'),        users,   '+', 1800);
+            animateCount(document.getElementById('stat-rating'),       rating,  '★', 1200);
+            animateCount(document.getElementById('stat-reviews'),      reviews, '+', 2000);
+            statsObserver.disconnect();
+          });
+        }, { threshold: 0.3 });
+
+        const statsSection = document.querySelector('#stat-destinations');
+        if (statsSection) statsObserver.observe(statsSection.closest('section') || statsSection);
+      </script>
+
+<style>
+    
+    .cq-fab {
+      position: fixed;
+      bottom: 32px;
+      right: 32px;
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #00AA6C 0%, #34E0A1 100%);
+      border: none;
+      cursor: default;
+      z-index: 9998;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      color: white;
+      box-shadow: 0 6px 28px rgba(0, 170, 108, 0.45), 0 0 0 0 rgba(52, 224, 161, 0.4);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      animation: cq-fab-pulse 2.5s infinite;
+    }
+    .cq-fab:hover {
+      transform: scale(1.12) translateY(-2px);
+      box-shadow: 0 10px 36px rgba(0, 170, 108, 0.55);
+      animation: none;
+    }
+    .cq-fab:active { transform: scale(0.95); }
+    @keyframes cq-fab-pulse {
+      0%, 100% { box-shadow: 0 6px 28px rgba(0, 170, 108, 0.45), 0 0 0 0 rgba(52, 224, 161, 0.4); }
+      50% { box-shadow: 0 6px 28px rgba(0, 170, 108, 0.45), 0 0 0 14px rgba(52, 224, 161, 0); }
+    }
+
+.cq-fab-tooltip {
+      position: absolute;
+      right: 72px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #1a1a1a;
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 10px;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s;
+      font-family: 'Nunito', sans-serif;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    }
+    .cq-fab-tooltip::after {
+      content: '';
+      position: absolute;
+      right: -6px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: 6px solid transparent;
+      border-left-color: #1a1a1a;
+    }
+    .cq-fab:hover .cq-fab-tooltip { opacity: 1; }
+
+.cq-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      align-items: stretch;
+      justify-content: stretch;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    .cq-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+    .cq-overlay iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #f5f0e8;
+    }
+
+.cq-close-btn {
+      position: fixed;
+      top: 16px;
+      right: 20px;
+      z-index: 10001;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(26, 26, 26, 0.85);
+      border: 2px solid rgba(255,255,255,0.15);
+      color: #fff;
+      font-size: 1.3rem;
+      cursor: default;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.25s;
+      backdrop-filter: blur(8px);
+      font-family: 'Nunito', sans-serif;
+    }
+    .cq-close-btn:hover {
+      background: #ff4757;
+      border-color: #ff4757;
+      transform: rotate(90deg) scale(1.1);
+    }
+    .cq-overlay.open ~ .cq-close-btn { display: flex; }
+    .cq-overlay.open ~ .cq-fab { display: none; }
+
+.cq-loading {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      z-index: 10000;
+      background: rgba(245, 240, 232, 0.95);
+      transition: opacity 0.4s;
+    }
+    .cq-loading-spinner {
+      width: 48px;
+      height: 48px;
+      border: 4px solid rgba(0, 170, 108, 0.15);
+      border-top: 4px solid #00AA6C;
+      border-radius: 50%;
+      animation: cq-spin 0.9s linear infinite;
+    }
+    @keyframes cq-spin { to { transform: rotate(360deg); } }
+    .cq-loading-text {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #1a2e1a;
+      font-family: 'Nunito', sans-serif;
+    }
+    .cq-loading-sub {
+      font-size: 0.78rem;
+      color: #8a8a8a;
+      font-family: 'Nunito', sans-serif;
+    }
+  </style>
+
+<button class="cq-fab" id="cqFab" onclick="openChatbot()" aria-label="Open AI Travel Assistant">
+    🌍
+    <span class="cq-fab-tooltip">AI Travel Assistant</span>
+  </button>
+
+<div class="cq-overlay" id="cqOverlay">
+    <div class="cq-loading" id="cqLoading">
+      <div class="cq-loading-spinner"></div>
+      <div class="cq-loading-text">Loading CultureQuest AI...</div>
+      <div class="cq-loading-sub">Your AI-powered travel companion</div>
+    </div>
+  </div>
+  <button class="cq-close-btn" id="cqClose" onclick="closeChatbot()" aria-label="Close chatbot">✕</button>
+
+  <script>
+    let cqIframeLoaded = false;
+
+    function openChatbot() {
+      const overlay = document.getElementById('cqOverlay');
+      overlay.classList.add('open');
+      document.body.style.overflow = 'hidden';
+
+      if (!cqIframeLoaded) {
+        const iframe = document.createElement('iframe');
+        iframe.src = '<%= (typeof chatbotUrl !== "undefined" && chatbotUrl) ? chatbotUrl : "http://localhost:5000" %>';
+        iframe.title = 'CultureQuest AI Travel Assistant';
+        iframe.allow = 'microphone; clipboard-write';
+        iframe.onload = function() {
+          const loader = document.getElementById('cqLoading');
+          if (loader) {
+            loader.style.opacity = '0';
+            setTimeout(() => loader.style.display = 'none', 400);
+          }
+        };
+        overlay.appendChild(iframe);
+        cqIframeLoaded = true;
+      }
+    }
+
+    function closeChatbot() {
+      const overlay = document.getElementById('cqOverlay');
+      overlay.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && document.getElementById('cqOverlay').classList.contains('open')) {
+        closeChatbot();
+      }
+    });
+  </script>
+
+  <button id="back-to-top" aria-label="Back to top" title="Back to top">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="18 15 12 9 6 15"></polyline>
+    </svg>
+  </button>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('back-to-top');
+      if (!btn) return;
+      window.addEventListener('scroll', function () {
+        if (window.scrollY > 360) btn.classList.add('show');
+        else btn.classList.remove('show');
+      }, { passive: true });
+      btn.addEventListener('click', function () {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    })();
+
+    /* ── THEME TOGGLE ─────────────────────────────────────────── */
+    (function () {
+      var STORAGE_KEY = 'tq-theme';
+      var mql = window.matchMedia('(prefers-color-scheme: dark)');
+
+      function currentTheme() {
+        return document.documentElement.getAttribute('data-theme') || 'light';
+      }
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        var label = document.getElementById('themeToggleMobileLabel');
+        if (label) label.textContent = theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode';
+        var ic = document.getElementById('themeToggleMobileIcon');
+        if (ic) {
+          ic.innerHTML = theme === 'dark'
+            ? '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'
+            : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>';
+        }
+      }
+      function toggle() {
+        var next = currentTheme() === 'dark' ? 'light' : 'dark';
+        try { localStorage.setItem(STORAGE_KEY, next); } catch (e) {}
+        applyTheme(next);
+      }
+
+      // Sync with the early-applied theme (set by the head script below)
+      applyTheme(currentTheme());
+
+      var btn  = document.getElementById('themeToggle');
+      var btnM = document.getElementById('themeToggleMobile');
+      if (btn)  btn.addEventListener('click', toggle);
+      if (btnM) btnM.addEventListener('click', toggle);
+
+      // Follow system changes only if user hasn't explicitly chosen
+      mql.addEventListener && mql.addEventListener('change', function (e) {
+        try {
+          if (localStorage.getItem(STORAGE_KEY)) return;
+        } catch (err) {}
+        applyTheme(e.matches ? 'dark' : 'light');
+      });
+    })();
+
+    (function () {
+      var targets = document.querySelectorAll('.feature-card, .exp-card, .stat-card, .hero-side-card, .review-card, .test-card');
+      if (!('IntersectionObserver' in window) || !targets.length) {
+        targets.forEach(function (t) { t.classList.add('in'); });
+        return;
+      }
+      targets.forEach(function (t) { t.classList.add('reveal'); });
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in');
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+      targets.forEach(function (t) { io.observe(t); });
+    })();
+
+    document.addEventListener('click', function (e) {
+      var menu = document.getElementById('homeMobileMenu');
+      var btn = document.getElementById('homeMenuBtn');
+      if (!menu || !btn) return;
+      if (menu.style.display === 'block' &&
+          !menu.contains(e.target) &&
+          !btn.contains(e.target)) {
+        menu.style.display = 'none';
+        btn.classList.remove('active');
+      }
+    });
+  </script>
+</body>
+
+</html>

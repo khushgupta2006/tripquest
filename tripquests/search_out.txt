@@ -1,0 +1,88 @@
+125: .ma.saved{background:var(--moss);color:#fff;border-color:var(--moss)}
+166: .trip-btn.share{background:var(--moss);color:#fff}
+168: .share-link{background:var(--mist);border:1px solid var(--sand);border-radius:8px;padding:8px 12px;font-size:.72rem;color:var(--moss);margin-top:6px;word-break:break-all;display:none}
+447: /* Hide chat-header Saved Trips button — bottom bar replaces it */
+969: .itin-card-wishlist-btn.saved {
+1078: .itin-card-btn.saved {
+1215: .itin-info-btn.save {
+1232: <button class="tab"     onclick="switchTab('trips',this)">🔖 Saved</button>
+1234: <a class="nav-a" href="/collab" target="_blank">👥 Group</a>
+1235: <a class="nav-a" href="/expenses" target="_blank">💰 Split</a>
+1316: <button class="c-act" onclick="downloadAllChatPdf()" title="Download Full Chat PDF">📄 Download PDF</button>
+1317: <button class="c-act" onclick="switchTab('trips',document.querySelectorAll('.tab')[2])">🔖 Saved Trips</button>
+1356: <!-- ── SAVED TRIPS PANEL ── -->
+1359: <h2 style="font-family:'Playfair Display',serif;color:var(--forest);margin-bottom:18px">🔖 Your Saved Trips</h2>
+1360: <div id="trips-list"><div style="color:#aaa;font-size:.84rem;text-align:center;padding:40px">No saved trips yet.<br>Save any AI response using the 💾 button in chat.</div></div>
+1366: <div class="hero"><h1>Share a <em>Hidden Gem</em></h1><p>Know a secret spot tourists never find? Add it and help travelers discover the real local experience.</p></div>
+1398: <textarea id="modal-comment" style="width:100%;border:1.5px solid var(--sand);border-radius:8px;padding:8px;font-family:'DM Sans',sans-serif;font-size:.82rem;margin:8px 0;min-height:70px;background:var(--mist);outline:none" placeholder="Share your experience..."></textarea>
+1662: /* ── Saved Trips ── */
+1668: el.innerHTML='<div style="color:#aaa;font-size:.84rem;text-align:center;padding:40px">No saved trips yet.<br>Save any AI response using the 💾 button in chat.</div>';return;
+1673: card.innerHTML=`<div class="trip-body"><div class="trip-title">${trip.title}</div><div class="trip-preview">${trip.content.replace(/<[^>]*>/g,'').slice(0,80)}…</div><div class="trip-date">Saved ${trip.saved_at}</div></div>
+1675: <button class="trip-btn share" onclick="shareTrip('${trip.id}','${trip.title.replace(/'/g,"\\'")}',this)">🔗 Share</button>
+1683: async function saveCurrentMsg(content,btn){
+1687: btn.textContent='✅ Saved';btn.classList.add('saved');
+1691: async function shareTrip(tid,title,btn){
+1695: const d=await fetch(A+'/api/share',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title,content:trip.content})}).then(r=>r.json());
+1699: if(!linkEl||!linkEl.classList.contains('share-link')){linkEl=document.createElement('div');linkEl.className='share-link';btn.closest('.trip-card').appendChild(linkEl);}
+1707: if(!confirm('Delete this saved trip?'))return;
+1792: const saveBtn=document.createElement('button');saveBtn.className='ma';saveBtn.textContent='💾 Save Trip';
+1793: saveBtn.onclick=()=>saveCurrentMsg(html,saveBtn);
+1794: actions.appendChild(saveBtn);
+1796: const downloadPdfBtn=document.createElement('button');downloadPdfBtn.className='ma';downloadPdfBtn.textContent='📄 PDF Itinerary';
+1797: downloadPdfBtn.onclick=()=>{
+1806: type: 'download_pdf',
+1811: actions.appendChild(downloadPdfBtn);
+1819: verifyBtn.textContent='✓ Verified ('+d.verify_count+')';verifyBtn.classList.add('saved');
+1823: // Share button
+1824: const shareBtn=document.createElement('button');shareBtn.className='ma';shareBtn.textContent='🔗 Share';
+1825: shareBtn.onclick=async()=>{
+1826: const d=await fetch(A+'/api/share',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:'My Trip Plan',content:html})}).then(r=>r.json());
+1827: const url=window.location.origin+d.url;navigator.clipboard?.writeText(url);shareBtn.textContent='✅ Link copied!';
+1829: actions.appendChild(shareBtn);
+1896: function downloadAllChatPdf() {
+1926: type: 'download_pdf',
+2109: <button class="itin-bar-btn save-trip-btn">💾 Save Trip</button>
+2110: <button class="itin-bar-btn export-pdf-btn">📄 Export PDF</button>
+2207: <button class="itin-card-wishlist-btn" title="Save Stop">❤️</button>
+2247: if (wishlistBtn.classList.contains('saved')) return;
+2248: wishlistBtn.classList.add('saved');
+2255: title: `Saved Spot: ${stop.name} (${city})`,
+2425: <button class="itin-info-btn save save-spot-btn">Save</button>
+2434: const saveBtn = document.querySelector('.save-spot-btn');
+2435: if (saveBtn) {
+2436: saveBtn.onclick = async () => {
+2437: if (saveBtn.classList.contains('saved')) return;
+2438: saveBtn.classList.add('saved');
+2439: saveBtn.style.background = '#e2ded5';
+2440: saveBtn.textContent = 'Saved ✓';
+2446: title: `Saved Spot: ${stop.name} (${city})`,
+2638: <button class="itin-info-btn save save-spot-btn">Save</button>
+2647: const saveBtn = document.querySelector('.save-spot-btn');
+2648: if (saveBtn) {
+2649: saveBtn.onclick = async () => {
+2650: if (saveBtn.classList.contains('saved')) return;
+2651: saveBtn.classList.add('saved');
+2652: saveBtn.style.background = '#e2ded5';
+2653: saveBtn.textContent = 'Saved ✓';
+2659: title: `Saved Spot: ${stop.name} (${city})`,
+2706: // Save Trip action
+2707: const saveTripBtn = container.querySelector('.save-trip-btn');
+2708: if (saveTripBtn) {
+2709: saveTripBtn.onclick = async () => {
+2710: if (saveTripBtn.classList.contains('success')) return;
+2711: saveTripBtn.classList.add('success');
+2712: saveTripBtn.innerHTML = '✅ Saved';
+2738: console.error("Save trip error", err);
+2743: // Export PDF action
+2744: const exportPdfBtn = container.querySelector('.export-pdf-btn');
+2745: if (exportPdfBtn) {
+2746: exportPdfBtn.onclick = () => {
+2769: type: 'download_pdf',
+2811: <span class="hb-item-text">Saved Trips<span class="hb-item-sub">Your bookmarks</span></span>
+2815: <span class="hb-item-text">Add a Hidden Gem<span class="hb-item-sub">Share a local spot</span></span>
+2822: <span class="hb-item-text">Group Planner<span class="hb-item-sub">Plan with friends</span></span>
+2824: <a class="hb-item" href="/expenses" target="_blank" rel="noopener">
+2826: <span class="hb-item-text">Expense Splitter<span class="hb-item-sub">Track trip costs</span></span>
+2945: <button class="mob-bar-btn" onclick="mobSwitch('saved',this)">
+2946: <span class="mbi">🔖</span>Saved
+2964: const map = { chat:'chat', compare:'compare', saved:'trips', sub:'sub' };

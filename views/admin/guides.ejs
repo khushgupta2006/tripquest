@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Guides — TripQuest Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <%- include('../partials/themeHead') %>
+</head>
+<body style="font-family:'Inter',sans-serif;background:var(--tq-bg);color:var(--tq-text);margin:0;">
+  <%- include('../partials/navbar') %>
+  <%- include('../partials/themeToggle') %>
+
+  <main style="padding-top:80px;min-height:100vh;max-width:1100px;margin:0 auto;padding:80px 20px 40px;">
+    <h1 style="font-size:1.8rem;font-weight:800;margin:0 0 8px;">🛡️ Manage Guides</h1>
+    <p style="color:var(--tq-text-muted);margin-bottom:30px;">Approve, reject, or review guide applications</p>
+
+    <% if (guides && guides.length) { %>
+      <% guides.forEach(g => { %>
+        <div style="background:var(--tq-bg-card);border:1px solid var(--tq-border);border-radius:14px;padding:22px;margin-bottom:14px;display:flex;gap:16px;align-items:start;flex-wrap:wrap;" data-guide="<%= g._id %>">
+          <img src="<%= g.profileImage || '/images/default-host.jpg' %>" style="width:50px;height:50px;border-radius:12px;object-fit:cover;">
+          <div style="flex:1;min-width:200px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <h3 style="font-weight:700;font-size:1rem;margin:0;"><%= g.name %></h3>
+              <span style="padding:3px 10px;border-radius:12px;font-size:.7rem;font-weight:600;
+                background:<%= g.status==='pending'?'#f59e0b20':g.status==='approved'?'#00AA6C20':'#ef444420' %>;
+                color:<%= g.status==='pending'?'#f59e0b':g.status==='approved'?'#00AA6C':'#ef4444' %>;"><%= g.status.toUpperCase() %></span>
+            </div>
+            <div style="font-size:.82rem;color:var(--tq-text-muted);margin-top:4px;"><%= g.email %> • <%= g.cities.join(', ') %></div>
+            <p style="font-size:.83rem;color:var(--tq-text-secondary);margin:8px 0 0;"><%= g.bio.substring(0, 150) %>...</p>
+            <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;">
+              <% g.specialties.forEach(s => { %><span style="background:var(--tq-bg-soft);padding:2px 8px;border-radius:6px;font-size:.7rem;"><%= s %></span><% }); %>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <% if (g.status === 'pending') { %>
+              <button onclick="updateGuide('<%= g._id %>','approved')" style="background:#00AA6C;color:#fff;border:none;padding:8px 16px;border-radius:8px;font-size:.82rem;cursor:pointer;font-weight:600;">Approve</button>
+              <button onclick="updateGuide('<%= g._id %>','rejected')" style="background:#ef4444;color:#fff;border:none;padding:8px 16px;border-radius:8px;font-size:.82rem;cursor:pointer;font-weight:600;">Reject</button>
+            <% } %>
+          </div>
+        </div>
+      <% }); %>
+    <% } else { %>
+      <p style="text-align:center;padding:40px;color:var(--tq-text-muted);">No guide applications</p>
+    <% } %>
+  </main>
+
+  <div id="toast" style="position:fixed;bottom:30px;right:30px;padding:14px 24px;border-radius:12px;color:#fff;font-weight:600;font-size:.9rem;z-index:9999;opacity:0;transform:translateY(20px);transition:all .4s;pointer-events:none;"></div>
+  <%- include('../partials/footer') %>
+
+  <script>
+    function showToast(m,t='success'){const e=document.getElementById('toast');e.textContent=m;e.style.background=t==='success'?'#00AA6C':'#ef4444';e.style.opacity='1';e.style.transform='translateY(0)';setTimeout(()=>{e.style.opacity='0';e.style.transform='translateY(20px)';},3000);}
+    async function updateGuide(id,status){
+      try{
+        const res=await fetch(`/admin/guides/${id}/status`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({status})});
+        if(!res.ok)throw new Error('Failed');
+        showToast(`Guide ${status}`);setTimeout(()=>location.reload(),1000);
+      }catch(e){showToast(e.message,'error');}
+    }
+  </script>
+</body>
+</html>

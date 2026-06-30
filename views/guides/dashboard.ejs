@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guide Dashboard — TripQuest</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <%- include('../partials/themeHead') %>
+</head>
+<body style="font-family:'Inter',sans-serif;background:var(--tq-bg);color:var(--tq-text);margin:0;">
+  <%- include('../partials/navbar') %>
+  <%- include('../partials/themeToggle') %>
+
+  <main style="padding-top:80px;min-height:100vh;max-width:1100px;margin:0 auto;padding:80px 20px 40px;">
+    <h1 style="font-size:1.8rem;font-weight:800;margin:0 0 8px;">🧭 Guide Dashboard</h1>
+    <p style="color:var(--tq-text-muted);margin-bottom:30px;">Welcome back, <%= guide.name %></p>
+
+    <!-- Stats -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:32px;">
+      <div style="background:var(--tq-bg-card);border:1px solid var(--tq-border);border-radius:14px;padding:20px;text-align:center;">
+        <div style="font-size:1.6rem;font-weight:800;color:#f59e0b;"><%= stats.pendingCount %></div>
+        <div style="font-size:.8rem;color:var(--tq-text-muted);font-weight:600;">Pending</div>
+      </div>
+      <div style="background:var(--tq-bg-card);border:1px solid var(--tq-border);border-radius:14px;padding:20px;text-align:center;">
+        <div style="font-size:1.6rem;font-weight:800;color:#6366f1;"><%= stats.confirmedCount %></div>
+        <div style="font-size:.8rem;color:var(--tq-text-muted);font-weight:600;">Confirmed</div>
+      </div>
+      <div style="background:var(--tq-bg-card);border:1px solid var(--tq-border);border-radius:14px;padding:20px;text-align:center;">
+        <div style="font-size:1.6rem;font-weight:800;color:#00AA6C;"><%= stats.completedCount %></div>
+        <div style="font-size:.8rem;color:var(--tq-text-muted);font-weight:600;">Completed</div>
+      </div>
+      <div style="background:var(--tq-bg-card);border:1px solid var(--tq-border);border-radius:14px;padding:20px;text-align:center;">
+        <div style="font-size:1.6rem;font-weight:800;color:#00AA6C;">₹<%= stats.totalEarnings.toLocaleString('en-IN') %></div>
+        <div style="font-size:.8rem;color:var(--tq-text-muted);font-weight:600;">Earnings</div>
+      </div>
+    </div>
+
+    <!-- Bookings Table -->
+    <div style="background:var(--tq-bg-card);border:1px solid var(--tq-border);border-radius:16px;padding:24px;overflow-x:auto;">
+      <h3 style="font-weight:700;margin:0 0 16px;">📅 Bookings</h3>
+      <% if (bookings && bookings.length) { %>
+        <table style="width:100%;border-collapse:collapse;font-size:.85rem;">
+          <thead>
+            <tr style="border-bottom:2px solid var(--tq-border);text-align:left;">
+              <th style="padding:10px 8px;font-weight:600;">Traveler</th>
+              <th style="padding:10px 8px;font-weight:600;">Date</th>
+              <th style="padding:10px 8px;font-weight:600;">City</th>
+              <th style="padding:10px 8px;font-weight:600;">Duration</th>
+              <th style="padding:10px 8px;font-weight:600;">Price</th>
+              <th style="padding:10px 8px;font-weight:600;">Status</th>
+              <th style="padding:10px 8px;font-weight:600;">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% bookings.forEach(b => { %>
+              <tr style="border-bottom:1px solid var(--tq-border);" data-booking-id="<%= b._id %>">
+                <td style="padding:10px 8px;"><%= b.userName %></td>
+                <td style="padding:10px 8px;"><%= new Date(b.date).toLocaleDateString('en-IN') %></td>
+                <td style="padding:10px 8px;"><%= b.city %></td>
+                <td style="padding:10px 8px;"><%= b.duration %></td>
+                <td style="padding:10px 8px;font-weight:600;color:#00AA6C;">₹<%= b.totalPrice.toLocaleString('en-IN') %></td>
+                <td style="padding:10px 8px;">
+                  <span style="padding:3px 10px;border-radius:12px;font-size:.72rem;font-weight:600;
+                    background:<%= b.status==='pending'?'#f59e0b20':b.status==='confirmed'?'#6366f120':b.status==='completed'?'#00AA6C20':'#ef444420' %>;
+                    color:<%= b.status==='pending'?'#f59e0b':b.status==='confirmed'?'#6366f1':b.status==='completed'?'#00AA6C':'#ef4444' %>;"><%= b.status %></span>
+                </td>
+                <td style="padding:10px 8px;">
+                  <% if (b.status === 'pending') { %>
+                    <button onclick="updateStatus('<%= b._id %>','confirmed')" style="background:#00AA6C;color:#fff;border:none;padding:4px 10px;border-radius:6px;font-size:.72rem;cursor:pointer;margin-right:4px;">Confirm</button>
+                    <button onclick="updateStatus('<%= b._id %>','rejected')" style="background:#ef4444;color:#fff;border:none;padding:4px 10px;border-radius:6px;font-size:.72rem;cursor:pointer;">Reject</button>
+                  <% } else if (b.status === 'confirmed') { %>
+                    <button onclick="updateStatus('<%= b._id %>','completed')" style="background:#6366f1;color:#fff;border:none;padding:4px 10px;border-radius:6px;font-size:.72rem;cursor:pointer;">Complete</button>
+                  <% } else { %>
+                    <span style="font-size:.75rem;color:var(--tq-text-muted);">—</span>
+                  <% } %>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      <% } else { %>
+        <p style="color:var(--tq-text-muted);text-align:center;padding:30px;">No bookings yet</p>
+      <% } %>
+    </div>
+  </main>
+
+  <div id="toast" style="position:fixed;bottom:30px;right:30px;padding:14px 24px;border-radius:12px;color:#fff;font-weight:600;font-size:.9rem;z-index:9999;opacity:0;transform:translateY(20px);transition:all .4s;pointer-events:none;"></div>
+  <%- include('../partials/footer') %>
+
+  <script>
+    function showToast(m,t='success'){const e=document.getElementById('toast');e.textContent=m;e.style.background=t==='success'?'#00AA6C':'#ef4444';e.style.opacity='1';e.style.transform='translateY(0)';setTimeout(()=>{e.style.opacity='0';e.style.transform='translateY(20px)';},3000);}
+
+    async function updateStatus(id,status){
+      try{
+        const res=await fetch(`/guides/booking/${id}/status`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({status})});
+        if(!res.ok) throw new Error('Failed');
+        showToast(`Booking ${status}`);
+        setTimeout(()=>location.reload(),1000);
+      }catch(e){showToast(e.message,'error');}
+    }
+  </script>
+</body>
+</html>

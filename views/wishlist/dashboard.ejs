@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Wishlist — TripQuest</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/stylesheet/global.css" />
+  <%- include('../partials/themeHead') %>
+</head>
+<body style="font-family:'Inter',sans-serif;background:var(--tq-bg);color:var(--tq-text);margin:0;">
+  <%- include('../partials/navbar') %>
+  <%- include('../partials/themeToggle') %>
+
+  <main style="padding-top:80px;min-height:100vh;">
+    <section style="background:linear-gradient(135deg,#0d1117,#1a2332,#0d1117);padding:50px 20px;text-align:center;">
+      <h1 style="font-size:2.3rem;font-weight:800;color:#fff;margin:0;">
+        ❤️ My <span style="color:#00AA6C;">Wishlist</span>
+      </h1>
+      <p style="color:#8b949e;margin-top:8px;">Organize your dream destinations into collections</p>
+    </section>
+
+    <div style="max-width:1100px;margin:0 auto;padding:40px 20px;">
+      <!-- Create Collection -->
+      <div style="display:flex;gap:12px;margin-bottom:32px;flex-wrap:wrap;">
+        <input type="text" id="newCollName" placeholder="New collection name..." style="flex:1;min-width:200px;padding:12px 18px;border:1.5px solid var(--tq-border-strong);border-radius:10px;background:var(--tq-bg-card);color:var(--tq-text);font-size:.95rem;outline:none;">
+        <button onclick="createCollection()" style="padding:12px 24px;border:none;border-radius:10px;background:#00AA6C;color:#fff;font-weight:600;cursor:pointer;white-space:nowrap;">+ Create Collection</button>
+      </div>
+
+      <!-- Collections Grid -->
+      <div id="collectionsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px;">
+        <% if (wishlists && wishlists.length > 0) { %>
+          <% wishlists.forEach(wl => { %>
+            <div class="wl-card" data-id="<%= wl._id %>" style="background:var(--tq-bg-card);border:1px solid var(--tq-border);border-radius:16px;overflow:hidden;transition:all .3s;box-shadow:var(--tq-shadow-sm);" onmouseenter="this.style.transform='translateY(-4px)';this.style.boxShadow='0 12px 30px rgba(0,0,0,.12)'" onmouseleave="this.style.transform='';this.style.boxShadow='var(--tq-shadow-sm)'">
+              <div style="padding:20px;">
+                <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:12px;">
+                  <div>
+                    <h3 style="font-weight:700;font-size:1.1rem;margin:0;"><%= wl.name %></h3>
+                    <p style="font-size:.8rem;color:var(--tq-text-muted);margin:4px 0 0;"><%= wl.items.length %> items</p>
+                  </div>
+                  <div style="display:flex;gap:6px;">
+                    <button onclick="shareCollection('<%= wl._id %>')" title="Share" style="background:none;border:1px solid var(--tq-border);padding:6px 8px;border-radius:8px;cursor:pointer;color:var(--tq-text-muted);font-size:.8rem;">🔗</button>
+                    <button onclick="exportCollection('<%= wl._id %>')" title="Export" style="background:none;border:1px solid var(--tq-border);padding:6px 8px;border-radius:8px;cursor:pointer;color:var(--tq-text-muted);font-size:.8rem;">📥</button>
+                    <button onclick="deleteCollection('<%= wl._id %>')" title="Delete" style="background:none;border:1px solid #ef4444;padding:6px 8px;border-radius:8px;cursor:pointer;color:#ef4444;font-size:.8rem;">✕</button>
+                  </div>
+                </div>
+                <% if (wl.description) { %>
+                  <p style="font-size:.83rem;color:var(--tq-text-secondary);margin-bottom:12px;"><%= wl.description %></p>
+                <% } %>
+                <!-- Items Preview -->
+                <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                  <% wl.items.slice(0, 4).forEach(item => { %>
+                    <div style="background:var(--tq-bg-soft);padding:6px 12px;border-radius:8px;font-size:.75rem;display:flex;align-items:center;gap:4px;">
+                      <span><%= item.itemType === 'city' ? '🏙️' : item.itemType === 'attraction' ? '📍' : item.itemType === 'experience' ? '🎭' : '💎' %></span>
+                      <span><%= item.itemName.substring(0, 20) %></span>
+                      <button onclick="removeItem('<%= wl._id %>', '<%= item._id %>')" style="background:none;border:none;color:#ef4444;cursor:pointer;font-size:.7rem;padding:0 2px;">✕</button>
+                    </div>
+                  <% }); %>
+                  <% if (wl.items.length > 4) { %>
+                    <span style="padding:6px 12px;font-size:.75rem;color:var(--tq-text-muted);">+<%= wl.items.length - 4 %> more</span>
+                  <% } %>
+                </div>
+                <% if (wl.isPublic) { %>
+                  <div style="margin-top:10px;"><span style="background:#00AA6C20;color:#00AA6C;padding:3px 10px;border-radius:12px;font-size:.7rem;font-weight:600;">PUBLIC</span></div>
+                <% } %>
+              </div>
+            </div>
+          <% }); %>
+        <% } %>
+      </div>
+
+      <!-- Legacy Saved Places -->
+      <% if (savedPlaces && savedPlaces.length > 0) { %>
+        <div style="margin-top:48px;">
+          <h2 style="font-weight:700;font-size:1.3rem;margin:0 0 20px;display:flex;align-items:center;gap:8px;">📌 Saved Places</h2>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;">
+            <% savedPlaces.forEach(sp => { %>
+              <div style="background:var(--tq-bg-card);border:1px solid var(--tq-border);border-radius:12px;padding:16px;display:flex;gap:12px;align-items:center;">
+                <% if (sp.image) { %>
+                  <img src="<%= sp.image %>" alt="<%= sp.placeName %>" style="width:56px;height:56px;border-radius:10px;object-fit:cover;">
+                <% } else { %>
+                  <div style="width:56px;height:56px;border-radius:10px;background:var(--tq-bg-soft);display:flex;align-items:center;justify-content:center;font-size:1.5rem;">📍</div>
+                <% } %>
+                <div style="flex:1;min-width:0;">
+                  <div style="font-weight:600;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><%= sp.placeName %></div>
+                  <div style="font-size:.78rem;color:var(--tq-text-muted);"><%= sp.state %><%= sp.city ? ' • ' + sp.city : '' %></div>
+                </div>
+              </div>
+            <% }); %>
+          </div>
+        </div>
+      <% } %>
+
+      <!-- Empty State -->
+      <% if ((!wishlists || wishlists.length === 0) && (!savedPlaces || savedPlaces.length === 0)) { %>
+        <div style="text-align:center;padding:80px 20px;">
+          <div style="font-size:4rem;margin-bottom:16px;">✨</div>
+          <h3 style="font-weight:700;font-size:1.2rem;">Start your wishlist</h3>
+          <p style="color:var(--tq-text-muted);font-size:.9rem;margin-top:8px;">Create a collection and save your favorite destinations</p>
+        </div>
+      <% } %>
+    </div>
+  </main>
+
+  <div id="toast" style="position:fixed;bottom:30px;right:30px;padding:14px 24px;border-radius:12px;color:#fff;font-weight:600;font-size:.9rem;z-index:9999;opacity:0;transform:translateY(20px);transition:all .4s;pointer-events:none;"></div>
+  <%- include('../partials/footer') %>
+
+  <script>
+    function showToast(msg, type='success') {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.background = type==='success'?'#00AA6C':'#ef4444';
+      t.style.opacity='1'; t.style.transform='translateY(0)';
+      setTimeout(()=>{t.style.opacity='0';t.style.transform='translateY(20px)';},3000);
+    }
+    async function createCollection() {
+      const name = document.getElementById('newCollName').value.trim();
+      if (!name) return showToast('Enter a name','error');
+      try {
+        const res = await fetch('/wishlist/create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name})});
+        if (!res.ok) throw new Error('Failed');
+        location.reload();
+      } catch(e){showToast(e.message,'error');}
+    }
+    async function deleteCollection(id) {
+      if (!confirm('Delete this collection?')) return;
+      try {
+        await fetch(`/wishlist/${id}`,{method:'DELETE'});
+        document.querySelector(`.wl-card[data-id="${id}"]`)?.remove();
+        showToast('Deleted');
+      } catch(e){showToast('Failed','error');}
+    }
+    async function removeItem(wlId, itemId) {
+      try {
+        await fetch(`/wishlist/${wlId}/item/${itemId}`,{method:'DELETE'});
+        location.reload();
+      } catch(e){showToast('Failed','error');}
+    }
+    async function shareCollection(id) {
+      try {
+        const res = await fetch(`/wishlist/${id}/share`,{method:'POST'});
+        const data = await res.json();
+        const link = location.origin + '/wishlist/shared/' + data.shareToken;
+        await navigator.clipboard.writeText(link);
+        showToast('Link copied!');
+      } catch(e){showToast('Failed','error');}
+    }
+    function exportCollection(id) { window.open(`/wishlist/export/${id}`,'_blank'); }
+  </script>
+</body>
+</html>

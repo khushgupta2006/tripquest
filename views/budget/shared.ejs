@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shared Budget Plan — TripQuest</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <%- include('../partials/themeHead') %>
+</head>
+<body style="font-family:'Inter',sans-serif;background:var(--tq-bg);color:var(--tq-text);margin:0;">
+  <%- include('../partials/navbar') %>
+  <%- include('../partials/themeToggle') %>
+  <main style="padding-top:80px;min-height:100vh;max-width:800px;margin:0 auto;padding-left:20px;padding-right:20px;">
+    <div style="text-align:center;padding:40px 0;">
+      <span style="background:linear-gradient(135deg,#00AA6C20,#34E0A120);padding:6px 16px;border-radius:20px;font-size:.78rem;font-weight:600;color:#00AA6C;">SHARED PLAN</span>
+      <h1 style="font-size:2rem;font-weight:800;margin:16px 0 8px;"><%= plan.destination %></h1>
+      <p style="color:var(--tq-text-muted);"><%= plan.days %> days • ₹<%= plan.budget.toLocaleString('en-IN') %> • <%= plan.travelStyle %> • <%= plan.groupType %></p>
+    </div>
+    <div style="background:var(--tq-bg-card);border:1px solid var(--tq-border);border-radius:16px;padding:28px;margin-bottom:20px;">
+      <h3 style="font-weight:700;margin:0 0 16px;">📊 Budget Overview</h3>
+      <% const bd = plan.breakdown || {}; %>
+      <% [['Accommodation',bd.accommodation],['Food',bd.food],['Transport',bd.transport],['Activities',bd.activities],['Misc',bd.misc]].forEach(([l,v]) => { %>
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--tq-border);font-size:.9rem;">
+          <span><%= l %></span><span style="font-weight:600;color:#00AA6C;">₹<%= (v||0).toLocaleString('en-IN') %></span>
+        </div>
+      <% }); %>
+      <div style="display:flex;justify-content:space-between;padding:12px 0;font-weight:700;font-size:1.05rem;">
+        <span>Total</span><span style="color:#00AA6C;">₹<%= (bd.total||plan.budget||0).toLocaleString('en-IN') %></span>
+      </div>
+    </div>
+    <% (plan.dailyPlan||[]).forEach(day => { %>
+      <div style="background:var(--tq-bg-card);border:1px solid var(--tq-border);border-radius:14px;padding:24px;margin-bottom:14px;">
+        <h4 style="font-weight:700;color:#00AA6C;margin:0 0 10px;">Day <%= day.day %>: <%= day.title || '' %></h4>
+        <% (day.attractions||[]).forEach(a => { %>
+          <div style="padding:6px 0;font-size:.85rem;">📍 <%= a.name %> — ₹<%= (a.cost||0).toLocaleString('en-IN') %></div>
+        <% }); %>
+      </div>
+    <% }); %>
+    <div style="text-align:center;padding:40px 0;">
+      <a href="/budget" style="display:inline-block;padding:14px 32px;background:#00AA6C;color:#fff;border-radius:12px;font-weight:700;text-decoration:none;">Create Your Own Plan →</a>
+    </div>
+  </main>
+  <%- include('../partials/footer') %>
+</body>
+</html>

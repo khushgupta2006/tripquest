@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Become a Guide — TripQuest</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <%- include('../partials/themeHead') %>
+</head>
+<body style="font-family:'Inter',sans-serif;background:var(--tq-bg);color:var(--tq-text);margin:0;">
+  <%- include('../partials/navbar') %>
+  <%- include('../partials/themeToggle') %>
+
+  <main style="padding-top:80px;min-height:100vh;max-width:700px;margin:0 auto;padding-left:20px;padding-right:20px;">
+    <% if (existingGuide) { %>
+      <div style="text-align:center;padding:80px 20px;">
+        <div style="font-size:3rem;margin-bottom:16px;">✅</div>
+        <h2 style="font-weight:700;">Application Submitted</h2>
+        <p style="color:var(--tq-text-muted);margin-top:8px;">Status: <span style="font-weight:700;color:<%= existingGuide.status==='approved'?'#00AA6C':existingGuide.status==='rejected'?'#ef4444':'#f59e0b' %>;text-transform:uppercase;"><%= existingGuide.status %></span></p>
+        <% if (existingGuide.status === 'approved') { %>
+          <a href="/guides/dashboard" style="display:inline-block;margin-top:20px;padding:12px 28px;background:#00AA6C;color:#fff;border-radius:10px;font-weight:600;text-decoration:none;">Go to Dashboard →</a>
+        <% } %>
+      </div>
+    <% } else { %>
+      <div style="padding:40px 0;">
+        <h1 style="font-size:2rem;font-weight:800;margin:0 0 8px;text-align:center;">🧭 Become a Local Guide</h1>
+        <p style="color:var(--tq-text-muted);text-align:center;margin-bottom:32px;">Share your expertise and help travelers explore India</p>
+
+        <form id="guideForm" style="background:var(--tq-bg-card);border:1px solid var(--tq-border);border-radius:16px;padding:32px;">
+          <div style="margin-bottom:18px;">
+            <label style="display:block;font-size:.85rem;font-weight:600;margin-bottom:6px;">About You *</label>
+            <textarea name="bio" required minlength="50" maxlength="2000" rows="4" placeholder="Tell travelers about yourself, your expertise, what makes your tours special..." style="width:100%;padding:12px 16px;border:1.5px solid var(--tq-border-strong);border-radius:10px;font-size:.9rem;background:var(--tq-bg-soft);color:var(--tq-text);outline:none;resize:vertical;box-sizing:border-box;font-family:inherit;"></textarea>
+          </div>
+
+          <div style="margin-bottom:18px;">
+            <label style="display:block;font-size:.85rem;font-weight:600;margin-bottom:6px;">Phone</label>
+            <input type="tel" name="phone" placeholder="+91 98765 43210" style="width:100%;padding:12px 16px;border:1.5px solid var(--tq-border-strong);border-radius:10px;font-size:.9rem;background:var(--tq-bg-soft);color:var(--tq-text);outline:none;box-sizing:border-box;">
+          </div>
+
+          <div style="margin-bottom:18px;">
+            <label style="display:block;font-size:.85rem;font-weight:600;margin-bottom:8px;">Specialties *</label>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <% ['Heritage & History','Food & Culinary','Adventure & Trekking','Photography Tours','Spiritual & Temples','Wildlife & Nature','Art & Culture','Shopping & Markets','Off-beat & Hidden Gems'].forEach(s => { %>
+                <label style="display:flex;align-items:center;gap:6px;padding:8px 14px;border:1.5px solid var(--tq-border-strong);border-radius:8px;cursor:pointer;font-size:.82rem;transition:all .2s;" onchange="this.style.borderColor=this.querySelector('input').checked?'#00AA6C':'var(--tq-border-strong)';this.style.background=this.querySelector('input').checked?'#00AA6C15':'transparent'">
+                  <input type="checkbox" name="specialties" value="<%= s %>" style="accent-color:#00AA6C;"> <%= s %>
+                </label>
+              <% }); %>
+            </div>
+          </div>
+
+          <div style="margin-bottom:18px;">
+            <label style="display:block;font-size:.85rem;font-weight:600;margin-bottom:6px;">Languages (comma-separated)</label>
+            <input type="text" name="languages" value="English, Hindi" placeholder="English, Hindi, Tamil..." style="width:100%;padding:12px 16px;border:1.5px solid var(--tq-border-strong);border-radius:10px;font-size:.9rem;background:var(--tq-bg-soft);color:var(--tq-text);outline:none;box-sizing:border-box;">
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px;">
+            <div>
+              <label style="display:block;font-size:.85rem;font-weight:600;margin-bottom:6px;">Years of Experience</label>
+              <input type="number" name="experienceYears" min="0" value="1" style="width:100%;padding:12px 16px;border:1.5px solid var(--tq-border-strong);border-radius:10px;font-size:.9rem;background:var(--tq-bg-soft);color:var(--tq-text);outline:none;box-sizing:border-box;">
+            </div>
+            <div>
+              <label style="display:block;font-size:.85rem;font-weight:600;margin-bottom:6px;">Cities (comma-separated) *</label>
+              <input type="text" name="cities" required placeholder="Jaipur, Udaipur..." style="width:100%;padding:12px 16px;border:1.5px solid var(--tq-border-strong);border-radius:10px;font-size:.9rem;background:var(--tq-bg-soft);color:var(--tq-text);outline:none;box-sizing:border-box;">
+            </div>
+          </div>
+
+          <div style="margin-bottom:18px;">
+            <label style="display:block;font-size:.85rem;font-weight:600;margin-bottom:6px;">States (comma-separated)</label>
+            <input type="text" name="states" placeholder="Rajasthan, Kerala..." style="width:100%;padding:12px 16px;border:1.5px solid var(--tq-border-strong);border-radius:10px;font-size:.9rem;background:var(--tq-bg-soft);color:var(--tq-text);outline:none;box-sizing:border-box;">
+          </div>
+
+          <h3 style="font-size:1rem;font-weight:700;margin:24px 0 12px;">💰 Pricing (₹)</h3>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:24px;">
+            <div>
+              <label style="display:block;font-size:.82rem;font-weight:600;margin-bottom:6px;">Per Hour</label>
+              <input type="number" name="pricingHourly" min="0" value="500" style="width:100%;padding:12px;border:1.5px solid var(--tq-border-strong);border-radius:10px;font-size:.9rem;background:var(--tq-bg-soft);color:var(--tq-text);outline:none;box-sizing:border-box;">
+            </div>
+            <div>
+              <label style="display:block;font-size:.82rem;font-weight:600;margin-bottom:6px;">Half Day</label>
+              <input type="number" name="pricingHalfDay" min="0" value="1500" style="width:100%;padding:12px;border:1.5px solid var(--tq-border-strong);border-radius:10px;font-size:.9rem;background:var(--tq-bg-soft);color:var(--tq-text);outline:none;box-sizing:border-box;">
+            </div>
+            <div>
+              <label style="display:block;font-size:.82rem;font-weight:600;margin-bottom:6px;">Full Day</label>
+              <input type="number" name="pricingFullDay" min="0" value="2500" style="width:100%;padding:12px;border:1.5px solid var(--tq-border-strong);border-radius:10px;font-size:.9rem;background:var(--tq-bg-soft);color:var(--tq-text);outline:none;box-sizing:border-box;">
+            </div>
+          </div>
+
+          <button type="submit" id="submitBtn" style="width:100%;padding:14px;border:none;border-radius:12px;background:linear-gradient(135deg,#00AA6C,#00CC7A);color:#fff;font-size:1rem;font-weight:700;cursor:pointer;">Submit Application</button>
+        </form>
+      </div>
+    <% } %>
+  </main>
+
+  <div id="toast" style="position:fixed;bottom:30px;right:30px;padding:14px 24px;border-radius:12px;color:#fff;font-weight:600;font-size:.9rem;z-index:9999;opacity:0;transform:translateY(20px);transition:all .4s;pointer-events:none;"></div>
+  <%- include('../partials/footer') %>
+
+  <script>
+    function showToast(m,t='success'){const e=document.getElementById('toast');e.textContent=m;e.style.background=t==='success'?'#00AA6C':'#ef4444';e.style.opacity='1';e.style.transform='translateY(0)';setTimeout(()=>{e.style.opacity='0';e.style.transform='translateY(20px)';},3000);}
+
+    document.getElementById('guideForm')?.addEventListener('submit', async(e)=>{
+      e.preventDefault();
+      const btn=document.getElementById('submitBtn'); btn.disabled=true; btn.textContent='Submitting...';
+      const fd = new FormData(e.target);
+      const data = {};
+      fd.forEach((v,k) => { if(k==='specialties'){if(!data[k])data[k]=[];data[k].push(v);}else{data[k]=v;} });
+      try {
+        const res = await fetch('/guides/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+        const d = await res.json();
+        if(!res.ok) throw new Error(d.error);
+        showToast('Application submitted!');
+        setTimeout(()=>location.reload(),1500);
+      } catch(err){showToast(err.message,'error');btn.disabled=false;btn.textContent='Submit Application';}
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Budget Planner — TripQuest</title>
+  <meta name="description" content="Plan your India trip budget with AI-powered recommendations">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/stylesheet/global.css" />
+  <%- include('../partials/themeHead') %>
+</head>
+<body style="font-family:'Inter',sans-serif;background:var(--tq-bg);color:var(--tq-text);margin:0;">
+  <%- include('../partials/navbar') %>
+  <%- include('../partials/themeToggle') %>
+
+  <main style="padding-top:80px;min-height:100vh;">
+    <!-- Hero -->
+    <section style="background:linear-gradient(135deg,#0d1117 0%,#1a3a2a 50%,#0d1117 100%);padding:60px 20px;text-align:center;">
+      <h1 style="font-size:2.5rem;font-weight:800;color:#fff;margin:0;">
+        <span style="background:linear-gradient(135deg,#00AA6C,#34E0A1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">AI</span> Budget Planner
+      </h1>
+      <p style="color:#8b949e;margin-top:10px;font-size:1.05rem;max-width:600px;margin-left:auto;margin-right:auto;">
+        Let AI craft the perfect budget breakdown for your Indian adventure
+      </p>
+    </section>
+
+    <div style="max-width:1200px;margin:0 auto;padding:40px 20px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:40px;">
+
+        <!-- LEFT: Form -->
+        <div>
+          <div style="background:var(--tq-bg-card);border:1px solid var(--tq-border);border-radius:16px;padding:32px;box-shadow:var(--tq-shadow-sm);">
+            <h2 style="font-size:1.3rem;font-weight:700;margin:0 0 24px;display:flex;align-items:center;gap:10px;">
+              <span style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#00AA6C,#34E0A1);display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.1rem;">✈</span>
+              Plan Your Trip
+            </h2>
+            <form id="budgetForm">
+              <div style="margin-bottom:18px;">
+                <label style="display:block;font-size:.85rem;font-weight:600;margin-bottom:6px;color:var(--tq-text-secondary);">Destination *</label>
+                <input type="text" id="destination" name="destination" required placeholder="e.g. Jaipur, Varanasi, Goa..." style="width:100%;padding:12px 16px;border:1.5px solid var(--tq-border-strong);border-radius:10px;font-size:.95rem;background:var(--tq-bg-soft);color:var(--tq-text);outline:none;box-sizing:border-box;">
+              </div>
+              <div style="margin-bottom:18px;">
+                <label style="display:block;font-size:.85rem;font-weight:600;margin-bottom:6px;color:var(--tq-text-secondary);">State</label>
+                <input type="text" id="state" name="state" placeholder="e.g. Rajasthan" style="width:100%;padding:12px 16px;border:1.5px solid var(--tq-border-strong);border-radius:10px;font-size:.95rem;background:var(--tq-bg-soft);color:var(--tq-text);outline:none;box-sizing:border-box;">
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px;">
+                <div>
+                  <label style="display:block;font-size:.85rem;font-weight:600;margin-bottom:6px;color:var(--tq-text-secondary);">Days *</label>
+                  <input type="number" id="days" name="days" required min="1" max="30" value="3" style="width:100%;padding:12px 16px;border:1.5px solid var(--tq-border-strong);border-radius:10px;font-size:.95rem;background:var(--tq-bg-soft);color:var(--tq-text);outline:none;box-sizing:border-box;">
+                </div>
+                <div>
+                  <label style="display:block;font-size:.85rem;font-weight:600;margin-bottom:6px;color:var(--tq-text-secondary);">Budget (₹) *</label>
+                  <input type="number" id="budget" name="budget" required min="500" value="15000" style="width:100%;padding:12px 16px;border:1.5px solid var(--tq-border-strong);border-radius:10px;font-size:.95rem;background:var(--tq-bg-soft);color:var(--tq-text);outline:none;box-sizing:border-box;">
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:24px;">
+                <div>
+                  <label style="display:block;font-size:.85rem;font-weight:600;margin-bottom:6px;color:var(--tq-text-secondary);">Travel Style</label>
+                  <select id="travelStyle" name="travelStyle" style="width:100%;padding:12px 16px;border:1.5px solid var(--tq-border-strong);border-radius:10px;font-size:.95rem;background:var(--tq-bg-soft);color:var(--tq-text);outline:none;box-sizing:border-box;">
+                    <option value="backpacker">Backpacker</option>
+                    <option value="budget">Budget</option>
+                    <option value="mid-range" selected>Mid-Range</option>
+                    <option value="luxury">Luxury</option>
+                  </select>
+                </div>
+                <div>
+                  <label style="display:block;font-size:.85rem;font-weight:600;margin-bottom:6px;color:var(--tq-text-secondary);">Group Type</label>
+                  <select id="groupType" name="groupType" style="width:100%;padding:12px 16px;border:1.5px solid var(--tq-border-strong);border-radius:10px;font-size:.95rem;background:var(--tq-bg-soft);color:var(--tq-text);outline:none;box-sizing:border-box;">
+                    <option value="solo" selected>Solo</option>
+                    <option value="couple">Couple</option>
+                    <option value="family">Family</option>
+                    <option value="friends">Friends</option>
+                    <option value="group">Group</option>
+                  </select>
+                </div>
+              </div>
+              <button type="submit" id="generateBtn" style="width:100%;padding:14px;border:none;border-radius:12px;background:linear-gradient(135deg,#00AA6C,#00CC7A);color:#fff;font-size:1rem;font-weight:700;cursor:pointer;transition:all .3s;display:flex;align-items:center;justify-content:center;gap:8px;">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                Generate AI Budget Plan
+              </button>
+            </form>
+          </div>
+
+          <!-- Saved Plans -->
+          <div style="margin-top:24px;background:var(--tq-bg-card);border:1px solid var(--tq-border);border-radius:16px;padding:24px;box-shadow:var(--tq-shadow-sm);">
+            <h3 style="font-size:1.1rem;font-weight:700;margin:0 0 16px;">📋 Saved Plans</h3>
+            <div id="savedPlansList">
+              <% if (savedPlans && savedPlans.length > 0) { %>
+                <% savedPlans.forEach(p => { %>
+                  <div class="saved-plan-item" data-id="<%= p._id %>" style="display:flex;justify-content:space-between;align-items:center;padding:12px;border:1px solid var(--tq-border);border-radius:10px;margin-bottom:8px;transition:all .2s;cursor:pointer;" onmouseenter="this.style.borderColor='#00AA6C'" onmouseleave="this.style.borderColor='var(--tq-border)'">
+                    <div>
+                      <div style="font-weight:600;font-size:.9rem;"><%= p.destination %></div>
+                      <div style="font-size:.78rem;color:var(--tq-text-muted);"><%= p.days %> days • ₹<%= p.budget.toLocaleString('en-IN') %> • <%= p.travelStyle %></div>
+                    </div>
+                    <div style="display:flex;gap:6px;">
+                      <button onclick="loadPlan('<%= p._id %>')" style="background:#00AA6C;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-size:.75rem;cursor:pointer;">View</button>
+                      <button onclick="deletePlan('<%= p._id %>')" style="background:#ef4444;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-size:.75rem;cursor:pointer;">✕</button>
+                    </div>
+                  </div>
+                <% }); %>
+              <% } else { %>
+                <p style="color:var(--tq-text-muted);font-size:.85rem;text-align:center;">No saved plans yet</p>
+              <% } %>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Results -->
+        <div>
+          <!-- Loading State -->
+          <div id="loadingState" style="display:none;text-align:center;padding:60px 20px;">
+            <div style="width:60px;height:60px;border:4px solid var(--tq-border);border-top-color:#00AA6C;border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 20px;"></div>
+            <p style="font-weight:600;color:var(--tq-text);">AI is crafting your budget plan...</p>
+            <p style="font-size:.85rem;color:var(--tq-text-muted);">This usually takes 10-20 seconds</p>
+          </div>
+
+          <!-- Empty State -->
+          <div id="emptyState" style="text-align:center;padding:80px 20px;">
+            <div style="font-size:4rem;margin-bottom:16px;">💰</div>
+            <h3 style="font-weight:700;font-size:1.2rem;margin:0 0 8px;">Ready to plan your budget?</h3>
+            <p style="color:var(--tq-text-muted);font-size:.9rem;">Fill in the form and let AI create a detailed breakdown</p>
+          </div>
+
+          <!-- Results Container -->
+          <div id="resultsContainer" style="display:none;">
+            <!-- Overview Card -->
+            <div id="overviewCard" style="background:var(--tq-bg-card);border:1px solid var(--tq-border);border-radius:16px;padding:28px;margin-bottom:20px;box-shadow:var(--tq-shadow-sm);"></div>
+            <!-- Daily Plan -->
+            <div id="dailyPlanCards"></div>
+            <!-- Tips -->
+            <div id="tipsCard" style="background:var(--tq-bg-card);border:1px solid var(--tq-border);border-radius:16px;padding:28px;margin-top:20px;box-shadow:var(--tq-shadow-sm);display:none;"></div>
+            <!-- Actions -->
+            <div id="actionBar" style="display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;">
+              <button onclick="savePlan()" style="flex:1;padding:12px;border:none;border-radius:10px;background:#00AA6C;color:#fff;font-weight:600;cursor:pointer;font-size:.9rem;">💾 Save Plan</button>
+              <button onclick="downloadPdf()" style="flex:1;padding:12px;border:none;border-radius:10px;background:#6366f1;color:#fff;font-weight:600;cursor:pointer;font-size:.9rem;">📄 Download PDF</button>
+              <button onclick="sharePlan()" id="shareBtn" style="flex:1;padding:12px;border:none;border-radius:10px;background:var(--tq-bg-soft);border:1px solid var(--tq-border);color:var(--tq-text);font-weight:600;cursor:pointer;font-size:.9rem;display:none;">🔗 Share</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Toast -->
+  <div id="toast" style="position:fixed;bottom:30px;right:30px;padding:14px 24px;border-radius:12px;color:#fff;font-weight:600;font-size:.9rem;z-index:9999;opacity:0;transform:translateY(20px);transition:all .4s;pointer-events:none;"></div>
+
+  <%- include('../partials/footer') %>
+
+  <style>
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (max-width:768px) {
+      main > section + div > div { grid-template-columns: 1fr !important; }
+    }
+    #budgetForm input:focus, #budgetForm select:focus { border-color: #00AA6C !important; box-shadow: 0 0 0 3px rgba(0,170,108,.15); }
+  </style>
+
+  <script>
+    let currentPlan = null;
+    let currentPlanId = null;
+    let formData = {};
+
+    // Safely extract a number from any value (handles objects, strings, nested structures)
+    function num(v) {
+      if (v === null || v === undefined) return 0;
+      if (typeof v === 'number') return v;
+      if (typeof v === 'string') {
+        const clean = v.replace(/[^0-9.]/g, '');
+        return parseFloat(clean) || 0;
+      }
+      if (typeof v === 'object') {
+        // Handle {$numberInt: "5250"} or {value: 5250} or similar
+        const keys = Object.keys(v);
+        if (keys.length === 1) return num(v[keys[0]]);
+        return 0;
+      }
+      return 0;
+    }
+    function fmt(v) { return num(v).toLocaleString('en-IN'); }
+
+    function showToast(msg, type = 'success') {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.background = type === 'success' ? '#00AA6C' : type === 'error' ? '#ef4444' : '#6366f1';
+      t.style.opacity = '1'; t.style.transform = 'translateY(0)';
+      setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateY(20px)'; }, 3000);
+    }
+
+    document.getElementById('budgetForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('generateBtn');
+      btn.disabled = true; btn.style.opacity = '.6';
+      document.getElementById('loadingState').style.display = 'block';
+      document.getElementById('emptyState').style.display = 'none';
+      document.getElementById('resultsContainer').style.display = 'none';
+
+      formData = {
+        destination: document.getElementById('destination').value,
+        state: document.getElementById('state').value,
+        days: document.getElementById('days').value,
+        budget: document.getElementById('budget').value,
+        travelStyle: document.getElementById('travelStyle').value,
+        groupType: document.getElementById('groupType').value,
+      };
+
+      try {
+        const res = await fetch('/budget/generate', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(formData),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed');
+        currentPlan = data.plan;
+        currentPlanId = null;
+        renderResults(data.plan);
+        showToast('Budget plan generated!');
+      } catch (err) {
+        showToast(err.message, 'error');
+        document.getElementById('emptyState').style.display = 'block';
+      } finally {
+        btn.disabled = false; btn.style.opacity = '1';
+        document.getElementById('loadingState').style.display = 'none';
+      }
+    });
+
+    function renderResults(plan) {
+      document.getElementById('resultsContainer').style.display = 'block';
+      // Overview
+      const bd = plan.breakdown || {};
+      document.getElementById('overviewCard').innerHTML = `
+        <h3 style="font-weight:700;font-size:1.2rem;margin:0 0 20px;display:flex;align-items:center;gap:8px;">📊 Budget Overview</h3>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+          ${[['🏨 Stay','accommodation'],['🍽️ Food','food'],['🚗 Transport','transport'],['🎯 Activities','activities'],['📦 Misc','misc'],['💰 Total','total']].map(([label,key]) => `
+            <div style="background:var(--tq-bg-soft);padding:14px;border-radius:10px;text-align:center;">
+              <div style="font-size:.78rem;color:var(--tq-text-muted);">${label}</div>
+              <div style="font-size:1.1rem;font-weight:700;color:${key==='total'?'#00AA6C':'var(--tq-text)'};margin-top:4px;">₹${fmt(bd[key])}</div>
+            </div>`).join('')}
+        </div>`;
+
+      // Daily Plan
+      const dp = plan.dailyPlan || [];
+      document.getElementById('dailyPlanCards').innerHTML = dp.map(day => `
+        <div style="background:var(--tq-bg-card);border:1px solid var(--tq-border);border-radius:14px;padding:24px;margin-bottom:14px;box-shadow:var(--tq-shadow-sm);">
+          <h4 style="font-weight:700;font-size:1rem;margin:0 0 12px;color:#00AA6C;">Day ${day.day}: ${day.title || ''}</h4>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+            ${['accommodation','food','transport','activities'].map(k => `<span style="background:var(--tq-bg-soft);padding:4px 10px;border-radius:6px;font-size:.75rem;">₹${fmt(day[k])} ${k}</span>`).join('')}
+          </div>
+          ${(day.attractions||[]).length ? `<div style="margin-bottom:10px;">${day.attractions.map(a => `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--tq-border);font-size:.85rem;"><span>📍 ${a.name} <span style="color:var(--tq-text-muted);">(${a.duration||''})</span></span><span style="font-weight:600;color:#00AA6C;">₹${fmt(a.cost)}</span></div>`).join('')}</div>` : ''}
+          ${(day.tips||[]).length ? `<div style="margin-top:8px;">${day.tips.map(t => `<div style="font-size:.8rem;color:var(--tq-text-muted);padding:3px 0;">💡 ${t}</div>`).join('')}</div>` : ''}
+        </div>`).join('');
+
+      // Tips
+      const tips = plan.optimizationTips || [];
+      if (tips.length) {
+        const tc = document.getElementById('tipsCard');
+        tc.style.display = 'block';
+        tc.innerHTML = `<h3 style="font-weight:700;font-size:1.1rem;margin:0 0 16px;">💡 Budget Tips</h3>` +
+          tips.map((t, i) => `<div style="padding:10px 0;border-bottom:1px solid var(--tq-border);font-size:.9rem;"><span style="color:#00AA6C;font-weight:700;">${i+1}.</span> ${t}</div>`).join('');
+      }
+    }
+
+    async function savePlan() {
+      if (!currentPlan) return;
+      try {
+        const res = await fetch('/budget/save', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...formData, plan: currentPlan, rawResponse: '' }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error);
+        currentPlanId = data.planId;
+        document.getElementById('shareBtn').style.display = 'block';
+        showToast('Plan saved!');
+      } catch (err) { showToast(err.message, 'error'); }
+    }
+
+    async function loadPlan(id) {
+      try {
+        const res = await fetch(`/budget/plan/${id}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error);
+        currentPlan = data.plan;
+        currentPlanId = id;
+        formData = { destination: data.plan.destination, state: data.plan.state, days: data.plan.days, budget: data.plan.budget, travelStyle: data.plan.travelStyle, groupType: data.plan.groupType };
+        renderResults({ breakdown: data.plan.breakdown, dailyPlan: data.plan.dailyPlan, optimizationTips: data.plan.optimizationTips });
+        document.getElementById('emptyState').style.display = 'none';
+        document.getElementById('shareBtn').style.display = 'block';
+        showToast('Plan loaded');
+      } catch (err) { showToast(err.message, 'error'); }
+    }
+
+    async function deletePlan(id) {
+      if (!confirm('Delete this plan?')) return;
+      try {
+        await fetch(`/budget/plan/${id}`, { method: 'DELETE' });
+        document.querySelector(`.saved-plan-item[data-id="${id}"]`)?.remove();
+        showToast('Plan deleted');
+      } catch (err) { showToast('Failed to delete', 'error'); }
+    }
+
+    async function downloadPdf() {
+      if (currentPlanId) {
+        window.open(`/api/pdf/itinerary/${currentPlanId}`, '_blank');
+      } else if (currentPlan) {
+        const res = await fetch('/api/pdf/itinerary/custom', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ plan: { ...currentPlan, ...formData } }),
+        });
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = 'TripQuest_Itinerary.pdf'; a.click();
+      }
+      showToast('PDF downloading...', 'info');
+    }
+
+    async function sharePlan() {
+      if (!currentPlanId) return showToast('Save the plan first', 'error');
+      try {
+        const res = await fetch(`/budget/share/${currentPlanId}`, { method: 'POST' });
+        const data = await res.json();
+        const link = window.location.origin + '/budget/shared/' + data.shareToken;
+        await navigator.clipboard.writeText(link);
+        showToast('Share link copied!');
+      } catch (err) { showToast('Failed to share', 'error'); }
+    }
+  </script>
+</body>
+</html>

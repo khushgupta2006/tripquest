@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Local Guides — TripQuest</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/stylesheet/global.css" />
+  <%- include('../partials/themeHead') %>
+</head>
+<body style="font-family:'Inter',sans-serif;background:var(--tq-bg);color:var(--tq-text);margin:0;">
+  <%- include('../partials/navbar') %>
+  <%- include('../partials/themeToggle') %>
+
+  <main style="padding-top:80px;min-height:100vh;">
+    <section style="background:linear-gradient(135deg,#0d1117,#1a2a1a,#0d1117);padding:50px 20px;text-align:center;">
+      <h1 style="font-size:2.3rem;font-weight:800;color:#fff;margin:0;">🧭 Local <span style="color:#00AA6C;">Guides</span></h1>
+      <p style="color:#8b949e;margin-top:8px;max-width:500px;margin-left:auto;margin-right:auto;">Connect with verified local experts for authentic experiences</p>
+    </section>
+
+    <!-- Filters -->
+    <div style="max-width:1100px;margin:0 auto;padding:24px 20px;">
+      <form method="GET" action="/guides" style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:32px;">
+        <input type="text" name="city" value="<%= filters.city || '' %>" placeholder="Search by city..." style="flex:1;min-width:180px;padding:12px 16px;border:1.5px solid var(--tq-border-strong);border-radius:10px;background:var(--tq-bg-card);color:var(--tq-text);font-size:.9rem;outline:none;">
+        <select name="specialty" style="padding:12px 16px;border:1.5px solid var(--tq-border-strong);border-radius:10px;background:var(--tq-bg-card);color:var(--tq-text);font-size:.9rem;outline:none;">
+          <option value="">All Specialties</option>
+          <% ['Heritage & History','Food & Culinary','Adventure & Trekking','Photography Tours','Spiritual & Temples','Wildlife & Nature','Art & Culture','Shopping & Markets','Off-beat & Hidden Gems'].forEach(s => { %>
+            <option value="<%= s %>" <%= filters.specialty === s ? 'selected' : '' %>><%= s %></option>
+          <% }); %>
+        </select>
+        <select name="sort" style="padding:12px 16px;border:1.5px solid var(--tq-border-strong);border-radius:10px;background:var(--tq-bg-card);color:var(--tq-text);font-size:.9rem;outline:none;">
+          <option value="">Top Rated</option>
+          <option value="price-low" <%= filters.sort==='price-low'?'selected':'' %>>Price: Low</option>
+          <option value="price-high" <%= filters.sort==='price-high'?'selected':'' %>>Price: High</option>
+          <option value="experience" <%= filters.sort==='experience'?'selected':'' %>>Most Experienced</option>
+        </select>
+        <button type="submit" style="padding:12px 24px;border:none;border-radius:10px;background:#00AA6C;color:#fff;font-weight:600;cursor:pointer;">Search</button>
+      </form>
+
+      <!-- Guides Grid -->
+      <% if (guides && guides.length > 0) { %>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px;">
+          <% guides.forEach(g => { %>
+            <a href="/guides/<%= g._id %>" style="text-decoration:none;color:inherit;">
+              <div style="background:var(--tq-bg-card);border:1px solid var(--tq-border);border-radius:16px;padding:24px;transition:all .3s;box-shadow:var(--tq-shadow-sm);" onmouseenter="this.style.transform='translateY(-4px)';this.style.borderColor='#00AA6C'" onmouseleave="this.style.transform='';this.style.borderColor='var(--tq-border)'">
+                <div style="display:flex;gap:16px;align-items:start;">
+                  <img src="<%= g.profileImage || '/images/default-host.jpg' %>" alt="<%= g.name %>" style="width:60px;height:60px;border-radius:14px;object-fit:cover;border:2px solid var(--tq-border);">
+                  <div style="flex:1;min-width:0;">
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <h3 style="font-weight:700;font-size:1.05rem;margin:0;"><%= g.name %></h3>
+                      <% if (g.isVerified) { %><span style="color:#00AA6C;" title="Verified">✓</span><% } %>
+                    </div>
+                    <div style="font-size:.8rem;color:var(--tq-text-muted);margin-top:2px;"><%= g.experienceYears %>+ years exp • <%= g.totalBookings || 0 %> trips</div>
+                    <div style="display:flex;align-items:center;gap:4px;margin-top:4px;">
+                      <span style="color:#f59e0b;">★</span>
+                      <span style="font-weight:600;font-size:.85rem;"><%= g.rating ? g.rating.toFixed(1) : 'New' %></span>
+                      <span style="font-size:.75rem;color:var(--tq-text-muted);">(<%= g.reviewsCount || 0 %>)</span>
+                    </div>
+                  </div>
+                </div>
+                <p style="font-size:.83rem;color:var(--tq-text-secondary);margin:12px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;"><%= g.bio.substring(0, 120) %>...</p>
+                <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px;">
+                  <% g.specialties.slice(0,3).forEach(s => { %>
+                    <span style="background:var(--tq-bg-soft);padding:3px 10px;border-radius:6px;font-size:.7rem;font-weight:500;"><%= s %></span>
+                  <% }); %>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--tq-border);padding-top:12px;">
+                  <div style="font-size:.78rem;color:var(--tq-text-muted);"><%= g.cities.slice(0,2).join(', ') %></div>
+                  <div style="font-weight:700;color:#00AA6C;">₹<%= g.pricing.hourly %><span style="font-weight:400;font-size:.75rem;color:var(--tq-text-muted);">/hr</span></div>
+                </div>
+              </div>
+            </a>
+          <% }); %>
+        </div>
+      <% } else { %>
+        <div style="text-align:center;padding:80px 20px;">
+          <div style="font-size:4rem;margin-bottom:16px;">🧭</div>
+          <h3 style="font-weight:700;font-size:1.2rem;">No guides found</h3>
+          <p style="color:var(--tq-text-muted);font-size:.9rem;margin-top:8px;">Try different filters or <a href="/guides/register" style="color:#00AA6C;font-weight:600;">become a guide</a></p>
+        </div>
+      <% } %>
+
+      <!-- Become a Guide CTA -->
+      <div style="margin-top:48px;background:linear-gradient(135deg,#00AA6C15,#34E0A115);border:1px solid #00AA6C30;border-radius:16px;padding:40px;text-align:center;">
+        <h2 style="font-weight:700;font-size:1.4rem;margin:0 0 8px;">Become a Local Guide</h2>
+        <p style="color:var(--tq-text-muted);max-width:400px;margin:0 auto 20px;font-size:.9rem;">Share your local knowledge, earn money, and help travelers discover authentic India</p>
+        <a href="/guides/register" style="display:inline-block;padding:12px 28px;background:#00AA6C;color:#fff;border-radius:10px;font-weight:600;text-decoration:none;">Apply Now →</a>
+      </div>
+    </div>
+  </main>
+  <%- include('../partials/footer') %>
+</body>
+</html>
